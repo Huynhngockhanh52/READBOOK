@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 640" font-family="Segoe UI, system-ui, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3d4a44"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b8611c"/></marker>
+    <style>
+      .box { stroke-width: 1.3; }
+      .h { font-size: 14px; font-weight: 700; fill: #1d2622; }
+      .s { font-size: 11.5px; fill: #5d6963; }
+      .c { font-size: 12px; fill: #1f6f5c; font-family: Consolas, monospace; }
+      .m { stroke: #3d4a44; stroke-width: 1.5; fill: none; marker-end: url(#a); }
+      .e { stroke: #b8611c; stroke-width: 1.6; fill: none; marker-end: url(#b); stroke-dasharray: 7 5; }
+      .t { font-size: 12px; fill: #1d2622; }
+      .lane { fill: #f6f8f7; stroke: #dfe5e2; }
+    </style>
+  </defs>
+  <rect width="1180" height="640" fill="#fff"/>
+  <text x="590" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#1d2622">Lộ trình học: từ LLM tới mũi tên chạy trên web, và chỉnh tay của admin</text>
+
+  <!-- lanes -->
+  <rect class="lane" x="20" y="60" width="270" height="560" rx="12"/><text class="s" x="34" y="82">Gọi LLM (python -m library paths / nút Tạo lộ trình)</text>
+  <rect class="lane" x="310" y="60" width="270" height="560" rx="12"/><text class="s" x="324" y="82">File Markdown (nguồn gốc dữ liệu)</text>
+  <rect class="lane" x="600" y="60" width="270" height="560" rx="12"/><text class="s" x="614" y="82">SQLite</text>
+  <rect class="lane" x="890" y="60" width="270" height="560" rx="12"/><text class="s" x="904" y="82">Trình duyệt</text>
+
+  <!-- LLM side -->
+  <rect class="box" x="40" y="100" width="230" height="74" rx="9" fill="#eef6f2" stroke="#3d8a74"/>
+  <text class="h" x="55" y="124">candidates()</text>
+  <text class="s" x="55" y="143">nhánh có ≥ 2 cuốn đã có cấp độ,</text>
+  <text class="s" x="55" y="160">bỏ qua nhánh by = ban (trừ --force)</text>
+
+  <rect class="box" x="40" y="200" width="230" height="74" rx="9" fill="#fbf4ea" stroke="#b8611c"/>
+  <text class="h" x="55" y="224">pathInput() + book_path.md</text>
+  <text class="s" x="55" y="243">B123 | tên | năm | cấp độ | tóm tắt</text>
+  <text class="s" x="55" y="260">makeBackend("non-claude").send()</text>
+
+  <rect class="box" x="40" y="300" width="230" height="90" rx="9" fill="#eef6f2" stroke="#3d8a74"/>
+  <text class="h" x="55" y="324">parseEdges() → dropCycles()</text>
+  <text class="s" x="55" y="343">chỉ nhận mã có trong nhánh,</text>
+  <text class="s" x="55" y="360">bỏ vòng lặp, tối đa 3 mũi tên vào</text>
+  <text class="s" x="55" y="377">mỗi cuốn</text>
+
+  <!-- md -->
+  <rect class="box" x="330" y="200" width="230" height="190" rx="9" fill="#fff" stroke="#4a6a8c"/>
+  <text class="h" x="345" y="224">data/paths/&lt;nhánh&gt;.md</text>
+  <text class="c" x="345" y="250">---</text>
+  <text class="c" x="345" y="268">field: An ninh mạng/Mã độc</text>
+  <text class="c" x="345" y="286">by: claude | ban</text>
+  <text class="c" x="345" y="304">---</text>
+  <text class="c" x="345" y="328">## Lộ trình</text>
+  <text class="c" x="345" y="346">- Sách A (2020) -&gt;</text>
+  <text class="c" x="345" y="364">    Sách B (2023): lý do</text>
+
+  <!-- db -->
+  <rect class="box" x="620" y="200" width="230" height="74" rx="9" fill="#e3f1ec" stroke="#1f6f5c"/>
+  <text class="h" x="635" y="224">book_links</text>
+  <text class="s" x="635" y="243">field_id, from_id, to_id, note</text>
+  <text class="s" x="635" y="260">UNIQUE(field_id, from_id, to_id)</text>
+  <rect class="box" x="620" y="300" width="230" height="74" rx="9" fill="#e3f1ec" stroke="#1f6f5c"/>
+  <text class="h" x="635" y="324">path_branches</text>
+  <text class="s" x="635" y="343">by = claude | ban, md_hash</text>
+  <text class="s" x="635" y="360">(import lại chỉ khi file đổi)</text>
+
+  <!-- browser -->
+  <rect class="box" x="910" y="200" width="230" height="74" rx="9" fill="#e8eef6" stroke="#4a6a8c"/>
+  <text class="h" x="925" y="224">GET /api/library</text>
+  <text class="s" x="925" y="243">links, branch_of, branch_by</text>
+  <text class="s" x="925" y="260">→ store.js</text>
+  <rect class="box" x="910" y="300" width="230" height="90" rx="9" fill="#e8eef6" stroke="#4a6a8c"/>
+  <text class="h" x="925" y="324">pathGraph.js</text>
+  <text class="s" x="925" y="343">cột = cấp độ, thẻ = sách,</text>
+  <text class="s" x="925" y="360">mũi tên Bézier nét đứt chạy</text>
+  <text class="s" x="925" y="377">(stroke-dashoffset animation)</text>
+  <rect class="box" x="910" y="440" width="230" height="90" rx="9" fill="#fbf4ea" stroke="#b8611c"/>
+  <text class="h" x="925" y="464">admin.js (trang Quản trị)</text>
+  <text class="s" x="925" y="483">bấm A rồi B: POST /api/admin/links</text>
+  <text class="s" x="925" y="500">bấm mũi tên: DELETE …/links/{id}</text>
+  <text class="s" x="925" y="517">→ addArrow() / dropArrow()</text>
+
+  <rect class="box" x="330" y="440" width="230" height="74" rx="9" fill="#fbf4ea" stroke="#b8611c"/>
+  <text class="h" x="345" y="464">savePathMd()</text>
+  <text class="s" x="345" y="483">ghi lại file với by: ban,</text>
+  <text class="s" x="345" y="500">LLM không ghi đè nữa</text>
+
+  <rect class="box" x="620" y="440" width="230" height="74" rx="9" fill="#eef6f2" stroke="#3d8a74"/>
+  <text class="h" x="635" y="464">importPaths()</text>
+  <text class="s" x="635" y="483">mỗi lần start / Quét lại:</text>
+  <text class="s" x="635" y="500">file .md đổi → nạp vào DB</text>
+
+  <!-- arrows -->
+  <path class="m" d="M155,174 L155,198"/>
+  <path class="m" d="M155,274 L155,298"/>
+  <path class="m" d="M270,345 C300,345 300,300 328,300"/><text class="t" x="276" y="292">ghi</text>
+  <path class="m" d="M270,330 C450,140 560,160 618,232"/><text class="t" x="430" y="150">replaceLinks + markBranch</text>
+  <path class="m" d="M850,237 L908,237"/>
+  <path class="m" d="M1025,274 L1025,298"/>
+  <path class="e" d="M908,485 C800,560 640,560 560,490"/>
+  <path class="e" d="M908,470 C880,420 870,300 852,300"/>
+  <path class="m" d="M560,330 C600,380 610,440 680,438"/><text class="t" x="570" y="420">sửa file bằng tay</text>
+  <path class="m" d="M735,440 L735,376"/>
+  <text class="t" x="40" y="590">Nét đứt cam: thao tác của admin trên web. Mọi đường đều đi qua file .md, nên xoá database vẫn dựng lại được lộ trình.</text>
+</svg>

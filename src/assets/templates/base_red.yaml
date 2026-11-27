@@ -1,0 +1,137 @@
+# Template base_red.pptx: danh sách layout cho bước tạo nội dung slide.
+# Sức chứa "a×b": mỗi dòng khoảng a ký tự, tối đa b dòng. Mỗi gạch đầu dòng chiếm ít nhất
+# 1 dòng; dòng dài hơn a ký tự tính thành nhiều dòng. Đo bằng PowerPoint trên câu tiếng Việt.
+
+rules:
+  - Tên layout và tên ô phải khớp chính xác danh sách dưới đây; chỉ dùng các ô có trong fields.
+  - Ô không có dữ liệu thì bỏ hẳn, không tự viết thêm cho đầy.
+  - Không vượt sức chứa của ô. Nội dung dài thì chia thành nhiều slide, không nhồi chữ.
+  - Giữ thứ tự và quan hệ chương, mục, mục con của tài liệu nguồn; không tạo mục không có trong nguồn.
+  - Ô nội dung dùng gạch đầu dòng "- " (thụt 2 dấu cách cho ý con). Dòng tên nhóm viết **đậm**, không gạch đầu dòng.
+  - Ô ảnh (IMG1) ghi đúng đường dẫn hình có trong tài liệu nguồn, ví dụ img/01.3.jpg. Không có hình phù hợp thì không dùng layout có ảnh.
+  - Mục lục chỉ dùng 01.tbcontent (4 mục) hoặc 01.tbcontent2 (3 mục). Chia nhóm ưu tiên 4 rồi 3, tránh slide chỉ có 1 mục, ví dụ 5 → 3+2, 6 → 3+3, 7 → 4+3, 8 → 4+4, 9 → 3+3+3.
+  - Mỗi mục trong mục lục dùng đúng 3 ô liên tiếp (số, tên, mô tả). Mục thừa thì bỏ cả 3 ô.
+
+layouts:
+  Background:
+    purpose: Slide mở đầu chương
+    use_when: Luôn là slide đầu tiên
+    fields:
+      TITLE: Tên sách · 21×3
+      TXT_CHAPTER: Tên chương · 40×2
+
+  01.tbcontent:
+    purpose: Mục lục 4 mục (lưới 2×2)
+    use_when: Nhóm 4 mục; còn 2 mục cuối cũng dùng được
+    fields:
+      TITLE: Tên chương (tùy chọn) · 79×1
+      TXT1: Số mục 1, ví dụ 01 · 3 ký tự
+      TXT2: Tên mục 1 · 29×2
+      TXT3: Mô tả ngắn mục 1 · 35×3
+      TXT4: Số mục 2 · 3 ký tự
+      TXT5: Tên mục 2 · 29×2
+      TXT6: Mô tả ngắn mục 2 · 35×3
+      TXT7: Số mục 3 · 3 ký tự
+      TXT8: Tên mục 3 · 29×2
+      TXT9: Mô tả ngắn mục 3 · 35×3
+      TXT10: Số mục 4 · 3 ký tự
+      TXT11: Tên mục 4 · 29×2
+      TXT12: Mô tả ngắn mục 4 · 35×3
+
+  01.tbcontent2:
+    purpose: Mục lục 3 mục (3 cột)
+    use_when: Nhóm 3 mục, hoặc phần còn lại sau khi đã chia nhóm 4
+    fields:
+      TITLE: Tên chương (tùy chọn) · 79×1
+      TXT1: Số mục 1, ví dụ 05 · 3 ký tự
+      TXT2: Tên mục 1 · 17×3
+      TXT3: Mô tả ngắn mục 1 · 24×6
+      TXT4: Số mục 2 · 3 ký tự
+      TXT5: Tên mục 2 · 17×3
+      TXT6: Mô tả ngắn mục 2 · 24×6
+      TXT7: Số mục 3 · 3 ký tự
+      TXT8: Tên mục 3 · 17×3
+      TXT9: Mô tả ngắn mục 3 · 24×6
+
+  02.h1:
+    purpose: Chuyển sang một mục lớn
+    use_when: Bắt đầu một mục chính của chương
+    fields:
+      TXT1: Số mục, ví dụ 02 · 3 ký tự
+      TITLE: Tên mục · 21×3
+
+  03.main_def:
+    purpose: Nội dung của một mục con
+    use_when: Mục được chia thành các mục con; TITLE là tên mục, SUBTITLE là tên mục con
+    fields:
+      TITLE: Tên mục hiện tại · 58×2
+      SUBTITLE: Tên mục con · 79×1
+      TXT1: Nội dung chính · 95×9
+
+  03.main_non_subtitle:
+    purpose: Nội dung của một mục không có mục con
+    use_when: Mục không chia nhỏ hơn
+    fields:
+      TITLE: Tên mục hiện tại · 58×2
+      TXT1: Nội dung chính · 95×10
+
+  04.main2col:
+    purpose: Hai khối nội dung song song
+    use_when: Nội dung có hai nhóm, hai khía cạnh, hoặc cần so sánh
+    fields:
+      TITLE: Tên mục hiện tại · 58×2
+      SUBTITLE: Tên mục con (tùy chọn) · 79×1
+      TXT1: Khối thứ nhất, dòng đầu là tên nhóm · 45×11
+      TXT2: Khối thứ hai, dòng đầu là tên nhóm · 45×11
+
+  05.main_img:
+    purpose: Chữ bên trái, hình bên phải
+    use_when: Có hình minh họa hỗ trợ nội dung
+    fields:
+      TITLE: Tên mục hiện tại · 58×2
+      SUBTITLE: Tên mục con (tùy chọn) · 79×1
+      TXT1: Nội dung giải thích · 40×10
+      IMG1: Đường dẫn hình (khung 6,0 × 4,6 inch)
+
+  05.main_img2:
+    purpose: Hình lớn bên trái, chữ bên phải
+    use_when: Hình là trọng tâm của slide (hình dọc hay ngang đều được)
+    fields:
+      TITLE: Tên mục hiện tại · 58×2
+      SUBTITLE: Tên mục con (tùy chọn) · 79×1
+      IMG1: Đường dẫn hình (khung 6,5 × 4,6 inch)
+      TXT1: Nội dung giải thích · 40×10
+
+  06.thamkhao:
+    purpose: Tài liệu tham khảo
+    use_when: Danh sách nguồn ngắn
+    fields:
+      TITLE: Tên mục hiện tại · 58×2
+      TXT1: Danh sách tài liệu · 111×13
+
+  06.thamkhao2:
+    purpose: Tài liệu tham khảo, 2 cột chữ
+    use_when: Danh sách nguồn dài (chữ tự chảy sang cột 2)
+    fields:
+      TITLE: Tên mục hiện tại · 58×2
+      TXT1: Danh sách tài liệu · 49×26
+
+  Title only:
+    purpose: Slide chỉ có tiêu đề
+    use_when: Chỉ khi không cần nội dung khác
+    fields:
+      TITLE: Tiêu đề · 58×2
+
+  08.theend:
+    purpose: Slide kết thúc
+    use_when: Cuối bài giảng, lời cảm ơn
+    fields:
+      TITLE: Thông điệp kết thúc · 17×2
+      TXT1: Lời cảm ơn hoặc thông tin liên hệ · 49×2
+
+  08.theend2:
+    purpose: Slide kết thúc bằng một thông điệp
+    use_when: Cuối bài giảng, khi cần thêm một dòng phụ
+    fields:
+      TITLE: Thông điệp kết thúc · 29×3
+      SUBTITLE: Thông tin phụ · 66×2

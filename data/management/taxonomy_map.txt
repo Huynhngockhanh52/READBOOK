@@ -1,0 +1,114 @@
+# Moving books from the old Vietnamese field tree to taxonomy.txt (python -m library retaxonomy).
+# 'Old/Path -> New/Path': default for every old field.
+# '@Stem -> New/Path; New/Path': exact new fields of one book (main field first); wins over the default.
+
+# ---------- old field -> new field ----------
+An ninh mạng -> Cybersecurity Foundations/Security Fundamentals
+An ninh mạng/Tấn công & kiểm thử xâm nhập -> Offensive Security/Penetration Testing
+An ninh mạng/Tấn công & kiểm thử xâm nhập/Pentest & Kali Linux -> Offensive Security/Penetration Testing/Methodology & Kali Linux
+An ninh mạng/Tấn công & kiểm thử xâm nhập/Bảo mật web & Bug bounty -> Offensive Security/Web Application Security
+An ninh mạng/Tấn công & kiểm thử xâm nhập/Red team & mô phỏng đối thủ -> Offensive Security/Red Teaming & Adversary Emulation
+An ninh mạng/Tấn công & kiểm thử xâm nhập/Dịch ngược & khai thác lỗ hổng -> Malware & Reverse Engineering/Reverse Engineering
+An ninh mạng/Tấn công & kiểm thử xâm nhập/Kỹ nghệ xã hội -> Offensive Security/Social Engineering
+An ninh mạng/Phòng thủ & vận hành -> Defensive Security/Security Operations
+An ninh mạng/Phòng thủ & vận hành/Blue team, SOC & giám sát -> Defensive Security/Security Operations
+An ninh mạng/Phòng thủ & vận hành/Ứng cứu sự cố -> Digital Forensics & Incident Response/Incident Response
+An ninh mạng/Phòng thủ & vận hành/Kiến trúc an ninh & Zero Trust -> Defensive Security/Security Architecture
+An ninh mạng/Phòng thủ & vận hành/Quản trị rủi ro & tuân thủ -> Cybersecurity Foundations/Governance, Risk & Compliance
+An ninh mạng/Phòng thủ & vận hành/Bảo mật đám mây & DevSecOps -> Application & Cloud Security/Cloud Security
+An ninh mạng/Điều tra số -> Digital Forensics & Incident Response/Computer Forensics
+An ninh mạng/Điều tra số/Pháp y máy tính & bộ nhớ -> Digital Forensics & Incident Response/Computer Forensics
+An ninh mạng/Điều tra số/Pháp y thiết bị di động -> Digital Forensics & Incident Response/Mobile Forensics
+An ninh mạng/Điều tra số/Pháp y mạng -> Digital Forensics & Incident Response/Network Forensics
+An ninh mạng/Điều tra số/Tội phạm mạng & pháp lý -> Cybercrime, Intelligence & Privacy/Cybercrime & Criminology
+An ninh mạng/Mã độc -> Malware & Reverse Engineering/Malware Analysis
+An ninh mạng/Mã độc/Phân tích mã độc -> Malware & Reverse Engineering/Malware Analysis
+An ninh mạng/Mã độc/Phát triển & né tránh -> Malware & Reverse Engineering/Malware Development & Evasion
+An ninh mạng/Mã độc/Ransomware -> Malware & Reverse Engineering/Malware Analysis/Ransomware
+An ninh mạng/OSINT & quyền riêng tư -> Cybercrime, Intelligence & Privacy/OSINT
+An ninh mạng/OSINT & quyền riêng tư/OSINT & trinh sát -> Cybercrime, Intelligence & Privacy/OSINT
+An ninh mạng/OSINT & quyền riêng tư/Ẩn danh & quyền riêng tư -> Cybercrime, Intelligence & Privacy/Privacy & Anonymity
+An ninh mạng/Sinh trắc học & xác thực -> Defensive Security/Identity, Authentication & Biometrics
+An ninh mạng/Tình báo & chiến tranh mạng -> Cybercrime, Intelligence & Privacy/Cyber Warfare & Intelligence
+An ninh mạng/Chứng chỉ & nghề nghiệp -> Cybersecurity Foundations/Certifications
+Trí tuệ nhân tạo -> Machine Learning & Deep Learning/ML Foundations
+Trí tuệ nhân tạo/Học máy & học sâu -> Machine Learning & Deep Learning/ML Foundations
+Trí tuệ nhân tạo/Học máy & học sâu/Nền tảng học máy -> Machine Learning & Deep Learning/ML Foundations
+Trí tuệ nhân tạo/Học máy & học sâu/Học sâu -> Machine Learning & Deep Learning/Deep Learning
+Trí tuệ nhân tạo/Học máy & học sâu/Xử lý ngôn ngữ tự nhiên -> Machine Learning & Deep Learning/Natural Language Processing
+Trí tuệ nhân tạo/Học máy & học sâu/Thị giác & đa phương thức -> Machine Learning & Deep Learning/Computer Vision & Multimodal
+Trí tuệ nhân tạo/Mô hình ngôn ngữ lớn -> Large Language Models/LLM Foundations & Architecture
+Trí tuệ nhân tạo/Mô hình ngôn ngữ lớn/Kiến trúc & huấn luyện LLM -> Large Language Models/LLM Foundations & Architecture
+Trí tuệ nhân tạo/Mô hình ngôn ngữ lớn/Triển khai & vận hành LLM -> Large Language Models/LLMOps & Serving
+Trí tuệ nhân tạo/Mô hình ngôn ngữ lớn/RAG & truy xuất -> Large Language Models/Retrieval-Augmented Generation
+Trí tuệ nhân tạo/Mô hình ngôn ngữ lớn/Prompt engineering -> Large Language Models/Prompt Engineering
+Trí tuệ nhân tạo/Mô hình ngôn ngữ lớn/Context engineering -> Large Language Models/Context Engineering
+Trí tuệ nhân tạo/AI Agent -> AI Agents/Agent Foundations
+Trí tuệ nhân tạo/AI Agent/Xây dựng agent -> AI Agents/Agent Foundations
+Trí tuệ nhân tạo/AI Agent/Hệ đa agent -> AI Agents/Multi-Agent Systems
+Trí tuệ nhân tạo/AI Agent/Harness & lập trình cùng AI -> AI Agents/AI-Assisted Software Engineering
+Trí tuệ nhân tạo/AI & an ninh -> AI Security/Security of AI Systems
+Trí tuệ nhân tạo/AI & an ninh/Bảo mật cho AI -> AI Security/Security of AI Systems
+Trí tuệ nhân tạo/AI & an ninh/AI phục vụ an ninh mạng -> AI Security/AI for Cybersecurity
+Trí tuệ nhân tạo/AI trong tổ chức & giáo dục -> Technology, Business & Society/AI in Organizations
+Mật mã & Blockchain -> Cryptography/Cryptography Fundamentals
+Mật mã & Blockchain/Mật mã học -> Cryptography/Cryptography Fundamentals
+Mật mã & Blockchain/Mật mã học/Nền tảng mật mã -> Cryptography/Cryptography Fundamentals
+Mật mã & Blockchain/Mật mã học/Mật mã ứng dụng & lập trình -> Cryptography/Applied Cryptography
+Mật mã & Blockchain/Mật mã học/Lượng tử & hậu lượng tử -> Cryptography/Quantum & Post-Quantum Cryptography
+Mật mã & Blockchain/Blockchain & tiền mã hoá -> Blockchain & Cryptocurrency/Blockchain Development & DeFi
+Mật mã & Blockchain/Blockchain & tiền mã hoá/Bitcoin & Lightning -> Blockchain & Cryptocurrency/Bitcoin & Lightning Network
+Mật mã & Blockchain/Blockchain & tiền mã hoá/Ethereum & hợp đồng thông minh -> Blockchain & Cryptocurrency/Ethereum & Smart Contracts
+Mật mã & Blockchain/Blockchain & tiền mã hoá/Ứng dụng blockchain & DeFi -> Blockchain & Cryptocurrency/Blockchain Development & DeFi
+Mạng & Hệ thống -> Computer Networking/Networking Fundamentals
+Mạng & Hệ thống/Mạng máy tính -> Computer Networking/Networking Fundamentals
+Mạng & Hệ thống/Mạng máy tính/Nền tảng mạng & giao thức -> Computer Networking/Networking Fundamentals
+Mạng & Hệ thống/Mạng máy tính/5G & mạng di động -> Computer Networking/Mobile & 5G Networks
+Mạng & Hệ thống/Mạng máy tính/Tự động hoá mạng -> Computer Networking/Network Automation & Programmability
+Mạng & Hệ thống/Mạng máy tính/Trung tâm dữ liệu & mạng đám mây -> Computer Networking/Data Center & Cloud Networking
+Mạng & Hệ thống/Hệ điều hành & quản trị -> Operating Systems & Administration
+Mạng & Hệ thống/Hệ điều hành & quản trị/Linux & shell -> Operating Systems & Administration/Linux & Shell
+Mạng & Hệ thống/Hệ điều hành & quản trị/Windows Server -> Operating Systems & Administration/Windows Server & PowerShell
+Mạng & Hệ thống/Hệ điều hành & quản trị/Kubernetes & container -> Cloud & DevOps/Containers & Kubernetes
+Mạng & Hệ thống/Kiến trúc hệ thống -> Software Engineering/Software Architecture & Design
+Mạng & Hệ thống/Kiến trúc hệ thống/Kiến trúc phần mềm & dữ liệu -> Software Engineering/Software Architecture & Design
+Mạng & Hệ thống/Kiến trúc hệ thống/Platform engineering -> Cloud & DevOps/Platform Engineering
+Lập trình & Dữ liệu -> Software Engineering/Programming Languages
+Lập trình & Dữ liệu/Lập trình -> Software Engineering/Programming Languages
+Lập trình & Dữ liệu/Lập trình/Python -> Software Engineering/Programming Languages/Python
+Lập trình & Dữ liệu/Lập trình/Web & .NET -> Software Engineering/Web Development
+Lập trình & Dữ liệu/Lập trình/Kiểm thử phần mềm -> Software Engineering/Software Testing
+Lập trình & Dữ liệu/Khoa học dữ liệu -> Data Science & Engineering/Data Analysis & Statistics
+Lập trình & Dữ liệu/Khoa học dữ liệu/Phân tích & trực quan hoá -> Data Science & Engineering/Data Analysis & Statistics
+Lập trình & Dữ liệu/Khoa học dữ liệu/Thu thập dữ liệu web -> Data Science & Engineering/Web Scraping & Data Mining
+Lập trình & Dữ liệu/Khoa học dữ liệu/Kỹ thuật dữ liệu -> Data Science & Engineering/Data Engineering
+Khác -> Uncategorized
+
+# ---------- one book -> its new fields ----------
+@Advanced Malware Analysis (2015) -> Malware & Reverse Engineering/Malware Analysis/Windows Malware; Malware & Reverse Engineering/Reverse Engineering
+@Advancements in Cybercrime Investigation and Digital Forensics (2023) -> Digital Forensics & Incident Response/Forensics Research & Standards; Cybercrime, Intelligence & Privacy/Cybercrime & Criminology; Digital Forensics & Incident Response/Mobile Forensics; AI Security/AI for Cybersecurity
+@Adversary Emulation with MITRE ATT&CK (2024) -> Offensive Security/Red Teaming & Adversary Emulation/Adversary Emulation; Defensive Security/Cyber Threat Intelligence; Defensive Security/Security Operations
+@AI Agents for Offensive Security (2026) (chưa xong) -> AI Security/AI for Cybersecurity/Offensive AI; AI Agents/Agent Foundations; AI Agents/Multi-Agent Systems; Offensive Security/Penetration Testing
+@AI Agents on AWS (2026) -> AI Agents/Agent Platforms & Infrastructure/Cloud Agent Platforms; AI Agents/Multi-Agent Systems; AI Agents/Agent Protocols & Tools; Cloud & DevOps/Cloud Platforms/AWS; Large Language Models/Context Engineering
+@AI Engineering (2024) -> Large Language Models/LLM Application Development; Large Language Models/LLM Foundations & Architecture/LLM Evaluation; Large Language Models/LLMOps & Serving; Large Language Models/Retrieval-Augmented Generation; Large Language Models/Prompt Engineering
+@AI Systems Performance Engineering (2026) -> Large Language Models/LLMOps & Serving; Hardware & Embedded Systems/Computer Architecture; Computer Networking/Data Center & Cloud Networking; Cloud & DevOps/Containers & Kubernetes
+@AI-Ready Data Blueprints (2026) -> Data Science & Engineering/Data Engineering; Data Science & Engineering/Data Governance & Quality; Large Language Models/Retrieval-Augmented Generation; Large Language Models/LLMOps & Serving
+@Aligning Security Operations with the MITRE ATT&CK Framework (2023) -> Defensive Security/Security Operations/Threat Hunting & Detection Engineering; Defensive Security/Cyber Threat Intelligence; Cybersecurity Foundations/Governance, Risk & Compliance
+@An Ethical Guide to Cyber Anonymity (2022) -> Cybercrime, Intelligence & Privacy/Privacy & Anonymity/Anonymity & Tor; Cybercrime, Intelligence & Privacy/OSINT
+@Android Forensics (2011) -> Digital Forensics & Incident Response/Mobile Forensics/Android Forensics
+@ASP.NET Core in Action (2023) -> Software Engineering/Web Development; Software Engineering/Programming Languages/C# & .NET
+@Attack Surface Management (2025) -> Offensive Security/Penetration Testing/Reconnaissance & Attack Surface
+@Best Free Open Source Data Recovery Apps for Mac OS (2023) -> Digital Forensics & Incident Response/Computer Forensics/Forensic Toolkits; Operating Systems & Administration
+@Black Hat Bash (2024) -> Offensive Security/Penetration Testing/Offensive Scripting; Operating Systems & Administration/Linux & Shell; Offensive Security/Red Teaming & Adversary Emulation
+@Blockchain, Crypto and DeFi (2024) -> Blockchain & Cryptocurrency/Blockchain Development & DeFi; Blockchain & Cryptocurrency/Ethereum & Smart Contracts; Blockchain & Cryptocurrency/Bitcoin & Lightning Network; Technology, Business & Society/FinTech & Quantitative Finance
+@Build a Large Language Model from Scratch (2024) -> Large Language Models/LLM Foundations & Architecture/Pretraining & Fine-tuning; Large Language Models/LLM Foundations & Architecture/Transformers; Machine Learning & Deep Learning/Deep Learning
+@Building Data Integration (2025) -> Data Science & Engineering/Data Engineering; Data Science & Engineering/Big Data & Distributed Processing
+@Building Secure and Reliable Systems (2020) -> Defensive Security/Security Architecture/Secure System Design; Cloud & DevOps/SRE & Observability; Digital Forensics & Incident Response/Incident Response; Application & Cloud Security/DevSecOps & Supply Chain Security
+@Cloud Native Data Center Networking (2020) -> Computer Networking/Data Center & Cloud Networking; Computer Networking/SDN & Network Virtualization; Computer Networking/Networking Fundamentals; Computer Networking/Network Automation & Programmability
+@Communicating with Data (2022) -> Data Science & Engineering/Data Visualization & Communication
+@Cryptography and Embedded Systems Security (2024) -> Cryptography/Applied Cryptography; OT, ICS & IoT Security/Hardware Hacking & Side Channels; OT, ICS & IoT Security/IoT & Embedded Security
+@Designing Data-Intensive Applications (2026) -> Software Engineering/Software Architecture & Design; Data Science & Engineering/Big Data & Distributed Processing; Data Science & Engineering/Databases; Data Science & Engineering/Data Engineering
+@End-to-End Web Testing with Cypress (2021) -> Software Engineering/Software Testing; Software Engineering/Web Development
+@Malware Data Science (2018) -> AI Security/AI for Cybersecurity/Defensive AI; Malware & Reverse Engineering/Malware Analysis; Machine Learning & Deep Learning/ML Foundations; Data Science & Engineering/Data Analysis & Statistics
+@Practical Binary Analysis (2018) -> Malware & Reverse Engineering/Reverse Engineering/Binary Analysis; Malware & Reverse Engineering/Malware Analysis
+@Real-World Bug Hunting (2019) -> Offensive Security/Web Application Security/Bug Bounty

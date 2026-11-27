@@ -1,0 +1,25 @@
+# Cấu hình web app READBOOK (Management, Translate, ...). File này được đưa lên git.
+# Đường dẫn tương đối được tính từ thư mục READBOOK.
+# Biến môi trường READBOOK_SOURCES / READBOOK_LOGS / READBOOK_DATA / READBOOK_WEB / READBOOK_TRANSLATE /
+# READBOOK_HOST / READBOOK_PORT ghi đè các giá trị dưới đây.
+
+# Thư mục chứa sách PDF/EPUB (phẳng; thư mục con như adds/ không được quét)
+sources_dir = "BOOKS"
+
+# Log di chuyển từ đợt dọn thư viện cũ (_log_di_chuyen_*.csv), dùng để biết thư mục gốc của sách
+logs_dir = "data/management/history"
+
+# Thư mục gốc lúc log được ghi (log chứa đường dẫn tuyệt đối E:\BOOKS\BOOKS\...). Chỉ là dữ liệu lịch sử.
+log_root = "E:/BOOKS"
+
+# Management: cơ sở dữ liệu (cả tài khoản), ảnh bìa, taxonomy, summaries/*.md, paths/*.md
+data_dir = "data/management"
+web_dir = "src/code/app/web"
+
+# Translate: mỗi cuốn dịch một thư mục data/<năm>/<Tên sách>/ (book.toml, trans/, slide/)
+translate_dir = "data"
+
+# 0.0.0.0 = máy khác trong mạng LAN vào được qua http://<IP máy này>:8765 (cần đăng nhập; xem guide/management/lib_lan.md)
+# 127.0.0.1 = chỉ máy này
+host = "0.0.0.0"
+port = 8765

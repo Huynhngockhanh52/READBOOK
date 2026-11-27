@@ -1,6 +1,6 @@
 # EPUB Architecture — Kiến trúc file EPUB
 
-Tài liệu tham khảo nội bộ cho pipeline `readbook/epub/`.
+Tài liệu tham khảo nội bộ cho pipeline `src/code/translate/epub/`.
 
 ---
 
@@ -316,10 +316,10 @@ unzip -p book.epub EPUB/toc.ncx | xmllint --format -
 # Xem NAV document
 unzip -p book.epub EPUB/toc01.html | xmllint --format -
 
-# Chạy list-spine (pipeline readbook)
-python main/readbook/epub/epub_split.py --list-spine -i data/ROOT/book.epub
+# Xem spine và gợi ý epub_splits
+python src/code/translate/pipeline.py -i data/ROOT/book.epub --init
 ```
 
 ---
 
-*Tài liệu này mô tả kiến trúc EPUB liên quan đến pipeline `readbook/epub/`. Cập nhật khi gặp trường hợp mới.*
+*Tài liệu này mô tả kiến trúc EPUB liên quan đến pipeline `src/code/translate/epub/`. Cập nhật khi gặp trường hợp mới.*

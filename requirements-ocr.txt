@@ -1,0 +1,3 @@
+# Tùy chọn: OCR cho PDF toàn ảnh (pipeline.py --ocr).
+# Model có sẵn trong gói, chạy CPU, không cần cài Tesseract. Cần Python <= 3.12.
+rapidocr_onnxruntime==1.4.4

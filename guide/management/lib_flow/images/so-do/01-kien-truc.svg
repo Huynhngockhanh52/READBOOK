@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 700" font-family="Segoe UI, system-ui, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5d6963"/>
+    </marker>
+    <style>
+      .band { fill: #f3f5f2; stroke: #d3d9d2; }
+      .box { fill: #fff; stroke: #9fb0a7; stroke-width: 1.2; }
+      .web { fill: #e8eef6; stroke: #4a6a8c; }
+      .api { fill: #e3f1ec; stroke: #1f6f5c; }
+      .svc { fill: #eef6f2; stroke: #3d8a74; }
+      .repo { fill: #f4efe2; stroke: #8a6410; }
+      .store { fill: #fbf4ea; stroke: #b8611c; }
+      .h { font-size: 16px; font-weight: 700; fill: #1d2622; }
+      .hs { font-size: 12.5px; fill: #5d6963; }
+      .t { font-size: 14px; font-weight: 600; fill: #1d2622; }
+      .s { font-size: 11.5px; fill: #5d6963; }
+      .lab { font-size: 12px; fill: #5d6963; font-style: italic; }
+      .ar { stroke: #5d6963; stroke-width: 1.6; fill: none; marker-end: url(#a); }
+    </style>
+  </defs>
+  <rect width="1100" height="700" fill="#ffffff"/>
+  <text x="550" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#1d2622">Kiến trúc: 5 tầng, mỗi tầng chỉ gọi tầng ngay dưới nó</text>
+
+  <!-- band 1: browser -->
+  <rect class="band" x="20" y="56" width="1060" height="104" rx="10"/>
+  <text class="h" x="40" y="88">Trình duyệt</text>
+  <text class="hs" x="40" y="108">web/</text>
+  <text class="hs" x="40" y="126">HTML, CSS, JS</text>
+  <rect class="box web" x="230" y="74" width="150" height="68" rx="8"/><text class="t" x="305" y="102" text-anchor="middle">main.js</text><text class="s" x="305" y="122" text-anchor="middle">khởi động, nối dây</text>
+  <rect class="box web" x="400" y="74" width="150" height="68" rx="8"/><text class="t" x="475" y="102" text-anchor="middle">store.js</text><text class="s" x="475" y="122" text-anchor="middle">trạng thái + lọc</text>
+  <rect class="box web" x="570" y="74" width="300" height="68" rx="8"/><text class="t" x="720" y="102" text-anchor="middle">components/</text><text class="s" x="720" y="122" text-anchor="middle">tabs · hero · toolbar · results · detail</text>
+  <rect class="box web" x="890" y="74" width="170" height="68" rx="8"/><text class="t" x="975" y="102" text-anchor="middle">api.js</text><text class="s" x="975" y="122" text-anchor="middle">gọi HTTP tới máy chủ</text>
+
+  <!-- band 2: api -->
+  <rect class="band" x="20" y="190" width="1060" height="104" rx="10"/>
+  <text class="h" x="40" y="222">API</text>
+  <text class="hs" x="40" y="242">library/api/</text>
+  <text class="hs" x="40" y="260">FastAPI</text>
+  <rect class="box api" x="230" y="208" width="250" height="68" rx="8"/><text class="t" x="355" y="236" text-anchor="middle">app.py</text><text class="s" x="355" y="256" text-anchor="middle">tạo app, chặn web lạ, phục vụ web/ + bìa</text>
+  <rect class="box api" x="500" y="208" width="300" height="68" rx="8"/><text class="t" x="650" y="236" text-anchor="middle">routes.py</text><text class="s" x="650" y="256" text-anchor="middle">/api/library · /api/books/{id} · /open · /sync</text>
+  <rect class="box api" x="820" y="208" width="240" height="68" rx="8"/><text class="t" x="940" y="236" text-anchor="middle">schemas.py</text><text class="s" x="940" y="256" text-anchor="middle">kiểm tra dữ liệu vào/ra (Pydantic)</text>
+
+  <!-- band 3: services -->
+  <rect class="band" x="20" y="324" width="1060" height="124" rx="10"/>
+  <text class="h" x="40" y="356">Nghiệp vụ</text>
+  <text class="hs" x="40" y="376">library/services/</text>
+  <text class="hs" x="40" y="394">quy tắc của app</text>
+  <g>
+    <rect class="box svc" x="230" y="342" width="95" height="40" rx="7"/><text class="t" x="277" y="367" text-anchor="middle" font-size="13">startup</text>
+    <rect class="box svc" x="335" y="342" width="95" height="40" rx="7"/><text class="t" x="382" y="367" text-anchor="middle" font-size="13">scanner</text>
+    <rect class="box svc" x="440" y="342" width="95" height="40" rx="7"/><text class="t" x="487" y="367" text-anchor="middle" font-size="13">covers</text>
+    <rect class="box svc" x="545" y="342" width="95" height="40" rx="7"/><text class="t" x="592" y="367" text-anchor="middle" font-size="13">naming</text>
+    <rect class="box svc" x="650" y="342" width="95" height="40" rx="7"/><text class="t" x="697" y="367" text-anchor="middle" font-size="13">origins</text>
+    <rect class="box svc" x="230" y="392" width="95" height="40" rx="7"/><text class="t" x="277" y="417" text-anchor="middle" font-size="13">taxonomy</text>
+    <rect class="box svc" x="335" y="392" width="95" height="40" rx="7"/><text class="t" x="382" y="417" text-anchor="middle" font-size="13">classifier</text>
+    <rect class="box svc" x="440" y="392" width="95" height="40" rx="7"/><text class="t" x="487" y="417" text-anchor="middle" font-size="13">metadata</text>
+    <rect class="box svc" x="545" y="392" width="95" height="40" rx="7"/><text class="t" x="592" y="417" text-anchor="middle" font-size="13">books</text>
+    <rect class="box svc" x="650" y="392" width="95" height="40" rx="7"/><text class="t" x="697" y="417" text-anchor="middle" font-size="13">opener</text>
+  </g>
+  <text class="s" x="770" y="360">startup = chạy mỗi lần mở / Quét lại</text>
+  <text class="s" x="770" y="378">scanner + covers + naming + origins = quét sources</text>
+  <text class="s" x="770" y="396">taxonomy + classifier = lĩnh vực</text>
+  <text class="s" x="770" y="414">metadata = nhập/xuất tóm tắt JSON</text>
+  <text class="s" x="770" y="432">books + opener = sửa sách, mở file</text>
+
+  <!-- band 4: repositories -->
+  <rect class="band" x="20" y="478" width="1060" height="88" rx="10"/>
+  <text class="h" x="40" y="510">Truy cập dữ liệu</text>
+  <text class="hs" x="40" y="530">library/repositories/ + db/</text>
+  <rect class="box repo" x="230" y="494" width="200" height="56" rx="8"/><text class="t" x="330" y="518" text-anchor="middle">books.py</text><text class="s" x="330" y="537" text-anchor="middle">SQL cho sách, file, tag</text>
+  <rect class="box repo" x="450" y="494" width="200" height="56" rx="8"/><text class="t" x="550" y="518" text-anchor="middle">fields.py</text><text class="s" x="550" y="537" text-anchor="middle">SQL cho cây lĩnh vực</text>
+  <rect class="box repo" x="670" y="494" width="390" height="56" rx="8"/><text class="t" x="865" y="518" text-anchor="middle">db/connection.py + schema.sql</text><text class="s" x="865" y="537" text-anchor="middle">mở SQLite, tạo bảng, nâng cấp phiên bản</text>
+
+  <!-- band 5: storage -->
+  <rect class="band" x="20" y="596" width="1060" height="88" rx="10"/>
+  <text class="h" x="40" y="628">Lưu trữ</text>
+  <text class="hs" x="40" y="648">trên ổ đĩa của bạn</text>
+  <rect class="box store" x="230" y="612" width="200" height="56" rx="8"/><text class="t" x="330" y="636" text-anchor="middle">data/library.db</text><text class="s" x="330" y="655" text-anchor="middle">SQLite: mọi thông tin sách</text>
+  <rect class="box store" x="450" y="612" width="200" height="56" rx="8"/><text class="t" x="550" y="636" text-anchor="middle">data/covers/*.jpg</text><text class="s" x="550" y="655" text-anchor="middle">ảnh bìa đã tạo</text>
+  <rect class="box store" x="670" y="612" width="200" height="56" rx="8"/><text class="t" x="770" y="636" text-anchor="middle">READBOOK\BOOKS</text><text class="s" x="770" y="655" text-anchor="middle">file PDF, EPUB gốc</text>
+  <rect class="box store" x="890" y="612" width="170" height="56" rx="8"/><text class="t" x="975" y="636" text-anchor="middle">data/taxonomy.txt</text><text class="s" x="975" y="655" text-anchor="middle">cây lĩnh vực + meta/</text>
+
+  <!-- arrows -->
+  <path class="ar" d="M975,142 L975,170 L650,170 L650,206"/>
+  <text class="lab" x="985" y="176">HTTP + JSON</text>
+  <path class="ar" d="M650,276 L650,304 L487,304 L487,340"/>
+  <text class="lab" x="660" y="306">gọi hàm Python</text>
+  <path class="ar" d="M487,432 L487,460 L330,460 L330,492"/>
+  <text class="lab" x="497" y="464">gọi hàm repo</text>
+  <path class="ar" d="M330,550 L330,610"/>
+  <text class="lab" x="340" y="586">SQL</text>
+  <path class="ar" d="M660,448 L660,590 L600,590 L600,610"/>
+  <path class="ar" d="M660,590 L760,590 L760,610"/>
+  <text class="lab" x="676" y="461">scanner đọc file sách,</text>
+  <text class="lab" x="676" y="474">covers ghi ảnh bìa</text>
+  <path class="ar" d="M355,208 L355,170 L475,170 L475,144"/>
+  <text class="lab" x="240" y="182">trả web/ + bìa</text>
+</svg>

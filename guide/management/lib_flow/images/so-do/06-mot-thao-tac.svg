@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 700" font-family="Segoe UI, system-ui, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3d4a44"/></marker>
+    <style>
+      .hd { stroke-width: 1.3; }
+      .h { font-size: 13.5px; font-weight: 700; fill: #1d2622; }
+      .hs { font-size: 11.5px; fill: #5d6963; }
+      .life { stroke: #b9c3bd; stroke-width: 1.5; stroke-dasharray: 6 5; }
+      .m { stroke: #3d4a44; stroke-width: 1.5; fill: none; marker-end: url(#a); }
+      .r { stroke: #3d8a74; stroke-width: 1.5; fill: none; marker-end: url(#a); stroke-dasharray: 6 4; }
+      .t { font-size: 12.5px; fill: #1d2622; }
+      .c { font-size: 12px; fill: #1f6f5c; font-family: Consolas, monospace; }
+      .n { font-size: 11px; font-weight: 700; fill: #fff; }
+      .dot { fill: #b8611c; }
+      .note { fill: #fbf4ea; stroke: #e0c9a8; }
+    </style>
+  </defs>
+  <rect width="1180" height="700" fill="#fff"/>
+  <text x="590" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#1d2622">Theo dấu một thao tác: bấm “Đang đọc” trong khung chi tiết</text>
+
+  <!-- headers: x centers 90, 260, 430, 600, 770, 940, 1100 -->
+  <rect class="hd" x="30" y="56" width="120" height="50" rx="8" fill="#fbf4ea" stroke="#b8611c"/><text class="h" x="90" y="78" text-anchor="middle">Bạn</text><text class="hs" x="90" y="96" text-anchor="middle">trình duyệt</text>
+  <rect class="hd" x="190" y="56" width="140" height="50" rx="8" fill="#e8eef6" stroke="#4a6a8c"/><text class="h" x="260" y="78" text-anchor="middle">detail.js</text><text class="hs" x="260" y="96" text-anchor="middle">web/js/components</text>
+  <rect class="hd" x="360" y="56" width="140" height="50" rx="8" fill="#e8eef6" stroke="#4a6a8c"/><text class="h" x="430" y="78" text-anchor="middle">api.js</text><text class="hs" x="430" y="96" text-anchor="middle">web/js</text>
+  <rect class="hd" x="530" y="56" width="140" height="50" rx="8" fill="#e3f1ec" stroke="#1f6f5c"/><text class="h" x="600" y="78" text-anchor="middle">app.py + routes.py</text><text class="hs" x="600" y="96" text-anchor="middle">library/api</text>
+  <rect class="hd" x="700" y="56" width="140" height="50" rx="8" fill="#eef6f2" stroke="#3d8a74"/><text class="h" x="770" y="78" text-anchor="middle">services/books.py</text><text class="hs" x="770" y="96" text-anchor="middle">nghiệp vụ</text>
+  <rect class="hd" x="870" y="56" width="140" height="50" rx="8" fill="#f4efe2" stroke="#8a6410"/><text class="h" x="940" y="78" text-anchor="middle">repositories/books.py</text><text class="hs" x="940" y="96" text-anchor="middle">SQL</text>
+  <rect class="hd" x="1040" y="56" width="120" height="50" rx="8" fill="#fbf4ea" stroke="#b8611c"/><text class="h" x="1100" y="78" text-anchor="middle">SQLite</text><text class="hs" x="1100" y="96" text-anchor="middle">library.db</text>
+  <line class="life" x1="90" y1="106" x2="90" y2="680"/>
+  <line class="life" x1="260" y1="106" x2="260" y2="680"/>
+  <line class="life" x1="430" y1="106" x2="430" y2="680"/>
+  <line class="life" x1="600" y1="106" x2="600" y2="680"/>
+  <line class="life" x1="770" y1="106" x2="770" y2="680"/>
+  <line class="life" x1="940" y1="106" x2="940" y2="680"/>
+  <line class="life" x1="1100" y1="106" x2="1100" y2="680"/>
+
+  <!-- 1 -->
+  <circle class="dot" cx="104" cy="140" r="9"/><text class="n" x="104" y="144" text-anchor="middle">1</text>
+  <path class="m" d="M90,150 L258,150"/><text class="t" x="120" y="144">bấm nút “Đang đọc”</text>
+  <!-- 2 -->
+  <circle class="dot" cx="274" cy="186" r="9"/><text class="n" x="274" y="190" text-anchor="middle">2</text>
+  <path class="m" d="M260,196 L428,196"/><text class="c" x="288" y="190">save(book, {status})</text>
+  <!-- 3 -->
+  <circle class="dot" cx="444" cy="232" r="9"/><text class="n" x="444" y="236" text-anchor="middle">3</text>
+  <path class="m" d="M430,242 L598,242"/><text class="c" x="458" y="236">PATCH /api/books/174</text>
+  <!-- 4 self note -->
+  <rect class="note" x="610" y="256" width="260" height="62" rx="6"/>
+  <circle class="dot" cx="624" cy="272" r="9"/><text class="n" x="624" y="276" text-anchor="middle">4</text>
+  <text class="t" x="640" y="276">middleware: Origin có phải trang này?</text>
+  <text class="t" x="640" y="296">schemas.BookUpdate: status hợp lệ?</text>
+  <text class="hs" x="640" y="312">sai → 403 / 422, dừng ở đây</text>
+  <!-- 5 -->
+  <circle class="dot" cx="614" cy="340" r="9"/><text class="n" x="614" y="344" text-anchor="middle">5</text>
+  <path class="m" d="M600,350 L768,350"/><text class="c" x="628" y="344">update_book(con, 174, …)</text>
+  <!-- 6 -->
+  <circle class="dot" cx="784" cy="386" r="9"/><text class="n" x="784" y="390" text-anchor="middle">6</text>
+  <path class="m" d="M770,396 L938,396"/><text class="c" x="798" y="390">update(status=…)</text>
+  <!-- 7 -->
+  <circle class="dot" cx="954" cy="432" r="9"/><text class="n" x="954" y="436" text-anchor="middle">7</text>
+  <path class="m" d="M940,442 L1098,442"/><text class="c" x="968" y="436">UPDATE books SET…</text>
+  <!-- 8 -->
+  <circle class="dot" cx="784" cy="476" r="9"/><text class="n" x="784" y="480" text-anchor="middle">8</text>
+  <path class="r" d="M770,488 L602,488"/><text class="c" x="652" y="480">get_book() → dict</text>
+  <!-- 9 -->
+  <circle class="dot" cx="614" cy="520" r="9"/><text class="n" x="614" y="524" text-anchor="middle">9</text>
+  <path class="r" d="M600,532 L432,532"/><text class="c" x="456" y="524">200 + JSON cuốn sách</text>
+  <!-- 10 -->
+  <circle class="dot" cx="444" cy="564" r="9"/><text class="n" x="444" y="568" text-anchor="middle">10</text>
+  <path class="r" d="M430,576 L262,576"/><text class="c" x="290" y="568">trả về book</text>
+  <!-- 11 -->
+  <rect class="note" x="110" y="594" width="320" height="78" rx="6"/>
+  <circle class="dot" cx="124" cy="610" r="9"/><text class="n" x="124" y="614" text-anchor="middle">11</text>
+  <text class="c" x="140" y="614">replaceBook(book) → setState</text>
+  <text class="t" x="140" y="634">kệ sách vẽ lại: dải đánh dấu màu cam</text>
+  <text class="t" x="140" y="652">hiện trên bìa; toast “Đã đánh dấu…”</text>
+</svg>

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>READBOOK</title>
+  <script>
+    // apply the saved light/dark choice before the first paint (no flash)
+    try { const t = JSON.parse(localStorage.getItem("theme")); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='5' width='7' height='23' rx='1.5' fill='%23e5484d'/%3E%3Crect x='12.5' y='8' width='6' height='20' rx='1.5' fill='%238e4ec6'/%3E%3Crect x='20' y='5' width='7' height='23' rx='1.5' transform='rotate(9 23.5 16)' fill='%2312a594'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/translate.css">
+  <link rel="stylesheet" href="/css/slide.css">
+  <link rel="stylesheet" href="/css/account.css">
+  <link rel="stylesheet" href="/css/pipeline.css">
+  <link rel="stylesheet" href="/css/terminology.css">
+  <script type="module" src="/js/main.js"></script>
+</head>
+<body class="locked">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a id="brand" class="brand" href="/">
+        <span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">READBOOK</span>
+        <span id="total-badge" class="brand-count" title="Tổng số cuốn"></span>
+      </a>
+      <nav id="areas" class="areas" aria-label="Chức năng" hidden>
+        <button type="button" data-area="management">Management</button>
+        <button type="button" data-area="translate">Translate</button>
+        <button type="button" data-area="slide">Slide</button>
+        <button type="button" data-area="pipeline">Pipeline</button>
+        <button type="button" data-area="terminology">Terminology</button>
+        <button type="button" data-area="account">Account</button>
+      </nav>
+      <nav id="tabs" class="tabs" aria-label="Lĩnh vực chính"></nav>
+      <div class="actions">
+        <div id="page-switch" class="seg page-switch" role="group" aria-label="Trang">
+          <button type="button" data-page="library">Thư viện</button>
+          <button type="button" data-page="roadmap">Roadmap</button>
+          <button type="button" data-page="admin" class="admin-only">Quản trị</button>
+        </div>
+        <label id="search-box" class="search">
+          <span class="sr-only">Tìm sách</span>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input id="search" type="search" placeholder="Tìm tên, tag, nội dung…" autocomplete="off">
+          <kbd>/</kbd>
+        </label>
+        <button id="theme-btn" class="icon-btn" type="button"></button>
+        <button id="sync-btn" class="icon-btn admin-only" type="button" title="Quét lại thư mục sách (READBOOK\BOOKS)" aria-label="Quét lại thư mục sách"></button>
+        <div class="user-chip">
+          <span id="user-name"></span>
+          <span id="user-role" class="role"></span>
+          <button id="logout-btn" class="icon-btn small" type="button" title="Đăng xuất" aria-label="Đăng xuất"></button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page" id="library-page">
+    <section id="hero" class="hero" aria-labelledby="hero-title"></section>
+    <div id="toolbar" class="toolbar"></div>
+    <div id="results" class="results"></div>
+  </main>
+
+  <main class="page" id="roadmap-page" aria-labelledby="rm-title" hidden></main>
+
+  <main class="page" id="admin-page" aria-labelledby="adm-title" hidden></main>
+
+  <main class="page" id="translate-page" hidden></main>
+
+  <main class="page" id="slide-page" hidden></main>
+
+  <main class="page" id="account-page" hidden></main>
+
+  <main class="page" id="pipeline-page" hidden></main>
+  <main class="page" id="terminology-page" hidden></main>
+
+  <main class="page" id="soon-page" hidden></main>
+
+  <div id="auth" class="auth" hidden></div>
+  <dialog id="book" class="book-dialog" aria-labelledby="book-title"></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

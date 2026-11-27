@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 640" font-family="Segoe UI, system-ui, sans-serif">
+  <defs>
+    <style>
+      .tb { fill: #fff; stroke: #8a6410; stroke-width: 1.4; }
+      .hd { fill: #f4efe2; stroke: #8a6410; stroke-width: 1.4; }
+      .link { fill: #fff; stroke: #3d8a74; stroke-width: 1.4; }
+      .lhd { fill: #e3f1ec; stroke: #3d8a74; stroke-width: 1.4; }
+      .h { font-size: 15px; font-weight: 700; fill: #1d2622; }
+      .f { font-size: 12.5px; fill: #1d2622; font-family: Consolas, monospace; }
+      .k { font-size: 12.5px; fill: #8a6410; font-family: Consolas, monospace; font-weight: 700; }
+      .s { font-size: 12px; fill: #5d6963; }
+      .rule { font-size: 12.5px; fill: #a8432f; font-weight: 600; }
+      .ln { stroke: #5d6963; stroke-width: 1.5; fill: none; }
+      .card { font-size: 12px; fill: #5d6963; font-weight: 700; }
+    </style>
+  </defs>
+  <rect width="1060" height="640" fill="#fff"/>
+  <text x="530" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#1d2622">Cơ sở dữ liệu data/library.db (schema.sql)</text>
+
+  <!-- files -->
+  <rect class="tb" x="30" y="70" width="230" height="200" rx="8"/><rect class="hd" x="30" y="70" width="230" height="34" rx="8"/>
+  <text class="h" x="46" y="93">files</text><text class="s" x="110" y="93">một dòng = một file</text>
+  <text class="k" x="46" y="126">id</text>
+  <text class="k" x="46" y="146">book_id → books</text>
+  <text class="f" x="46" y="166">filename</text>
+  <text class="f" x="46" y="186">format  pdf | epub</text>
+  <text class="f" x="46" y="206">size, pages</text>
+  <text class="f" x="46" y="226">has_text  0 = bản scan</text>
+
+  <!-- books -->
+  <rect class="tb" x="330" y="70" width="270" height="380" rx="8"/><rect class="hd" x="330" y="70" width="270" height="34" rx="8"/>
+  <text class="h" x="346" y="93">books</text><text class="s" x="410" y="93">một dòng = một cuốn sách</text>
+  <text class="k" x="346" y="126">id</text>
+  <text class="f" x="346" y="146">stem   tên file bỏ đuôi (duy nhất)</text>
+  <text class="f" x="346" y="166">title, year, marker</text>
+  <text class="f" x="346" y="186">summary   sách nói về</text>
+  <text class="f" x="346" y="206">learn     học được gì</text>
+  <text class="f" x="346" y="226">meta_by   auto | claude | ban</text>
+  <text class="f" x="346" y="246">fields_auto  1 = chưa duyệt</text>
+  <text class="f" x="346" y="266">status   chua_doc | dang_doc</text>
+  <text class="f" x="346" y="282">         | da_doc</text>
+  <text class="f" x="346" y="302">note     ghi chú của bạn</text>
+  <text class="f" x="346" y="322">origin   thư mục cũ</text>
+  <text class="f" x="346" y="342">cover    tên ảnh trong covers/</text>
+  <text class="f" x="346" y="362">missing  1 = không còn file</text>
+  <text class="f" x="346" y="382">added_at, updated_at</text>
+  <text class="s" x="346" y="420">PDF và EPUB cùng stem →</text>
+  <text class="s" x="346" y="437">chung một dòng books</text>
+
+  <!-- book_fields -->
+  <rect class="link" x="660" y="90" width="170" height="104" rx="8"/><rect class="lhd" x="660" y="90" width="170" height="34" rx="8"/>
+  <text class="h" x="676" y="113">book_fields</text>
+  <text class="k" x="676" y="146">book_id → books</text>
+  <text class="k" x="676" y="166">field_id → fields</text>
+  <text class="rule" x="660" y="216">Tối đa 5 lĩnh vực / cuốn</text>
+  <text class="s" x="660" y="234">trigger book_fields_max</text>
+
+  <!-- fields -->
+  <rect class="tb" x="880" y="70" width="160" height="190" rx="8"/><rect class="hd" x="880" y="70" width="160" height="34" rx="8"/>
+  <text class="h" x="896" y="93">fields</text>
+  <text class="k" x="896" y="126">id</text>
+  <text class="f" x="896" y="146">name</text>
+  <text class="k" x="896" y="166">parent_id → fields</text>
+  <text class="f" x="896" y="186">depth  1 | 2 | 3</text>
+  <text class="f" x="896" y="206">sort</text>
+  <text class="f" x="896" y="226">grp  (nhóm tab)</text>
+  <text class="rule" x="866" y="290">Tối đa 3 cấp</text>
+  <text class="s" x="866" y="308">CHECK depth ≤ 3 +</text>
+  <text class="s" x="866" y="324">trigger fields_depth</text>
+  <path class="ln" d="M1040,150 C 1056,150 1056,180 1040,180"/>
+  <text class="card" x="1000" y="236">cha–con</text>
+
+  <!-- tags -->
+  <rect class="link" x="660" y="340" width="170" height="90" rx="8"/><rect class="lhd" x="660" y="340" width="170" height="34" rx="8"/>
+  <text class="h" x="676" y="363">book_tags</text>
+  <text class="k" x="676" y="396">book_id → books</text>
+  <text class="k" x="676" y="416">tag_id → tags</text>
+  <rect class="tb" x="880" y="350" width="160" height="80" rx="8"/><rect class="hd" x="880" y="350" width="160" height="34" rx="8"/>
+  <text class="h" x="896" y="373">tags</text>
+  <text class="k" x="896" y="406">id</text>
+  <text class="f" x="940" y="406">name</text>
+
+  <!-- relations -->
+  <path class="ln" d="M260,140 L330,140"/><text class="card" x="266" y="132">n</text><text class="card" x="318" y="132">1</text>
+  <path class="ln" d="M600,150 L660,150"/><text class="card" x="606" y="142">1</text><text class="card" x="648" y="142">n</text>
+  <path class="ln" d="M830,160 L880,160"/><text class="card" x="836" y="152">n</text><text class="card" x="868" y="152">1</text>
+  <path class="ln" d="M600,400 L660,400"/><text class="card" x="606" y="392">1</text><text class="card" x="648" y="392">n</text>
+  <path class="ln" d="M830,400 L880,400"/><text class="card" x="836" y="392">n</text><text class="card" x="868" y="392">1</text>
+
+  <!-- example -->
+  <rect x="30" y="480" width="1010" height="136" rx="10" fill="#f3f5f2" stroke="#d3d9d2"/>
+  <text class="h" x="50" y="508">Ví dụ: Malware Data Science (2018)</text>
+  <text class="f" x="50" y="536">books    id=174  title="Malware Data Science"  year=2018  meta_by=claude  status=chua_doc</text>
+  <text class="f" x="50" y="558">files    "Malware Data Science (2018).pdf"  format=pdf  pages=276  has_text=1</text>
+  <text class="f" x="50" y="580">fields   An ninh mạng › Mã độc › Phân tích mã độc   +   Trí tuệ nhân tạo › AI &amp; an ninh › AI phục vụ an ninh mạng</text>
+  <text class="f" x="50" y="602">tags     Keras, Machine learning, NetworkX, PE, Phát hiện mã độc, Python, scikit-learn</text>
+</svg>

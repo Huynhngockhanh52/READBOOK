@@ -1,0 +1,80 @@
+/* Slide area (js/slide/*). Builds on the list, table, queue and chapter-list styles of translate.css and the tokens of
+   app.css, so light and dark themes follow. */
+
+/* ---------- list ---------- */
+.sl-lead { margin: 6px 0 0; max-width: 62ch; font-size: 14px; }
+.tr-bar-fill.sl-bar-done { background: #2e9d6a; }
+.tr-bar-fill.sl-bar-pptx { background: #d97706; }
+.tr-bar-fill.sl-bar-pdf { background: var(--brand); }
+.sl-ready { color: var(--ink); }
+
+/* ---------- Xử lý ---------- */
+.sl-hint:empty { display: none; }
+.sl-hint { margin: 0; font-size: 13px; }
+.sl-table .tr-ctitle { min-width: 220px; }
+.sl-off td { color: var(--faint); }
+.sl-off .tr-ctitle { color: var(--muted); }
+.tr-mark.stale { color: #b45309; font-weight: 700; }
+.sl-other { border-color: color-mix(in srgb, #d97706 55%, var(--line)); color: #b45309; }
+
+/* ---------- Xem: chapters | PDF | slides ---------- */
+.sl-viewer { --slides-w: clamp(300px, 21vw, 400px);
+  display: grid; grid-template-columns: 220px minmax(0, 1fr) var(--slides-w); gap: 20px; align-items: start;
+  transition: grid-template-columns .3s cubic-bezier(.3, .7, .3, 1), column-gap .3s cubic-bezier(.3, .7, .3, 1); }
+.sl-viewer.toc-hidden { grid-template-columns: 0px minmax(0, 1fr) var(--slides-w); }
+.sl-viewer.toc-hidden .sl-toc { opacity: 0; visibility: hidden; transition: opacity .15s ease, visibility 0s linear .3s; }
+.sl-viewer.toc-hidden .sl-main { margin-left: -20px; }
+.sl-toc .tr-toc-item.sl-nopdf:not(.on) .tr-toc-title { color: var(--muted); }
+.sl-main { min-width: 0; transition: opacity .15s ease; }
+.sl-main.loading { opacity: .55; pointer-events: none; }
+.sl-bar { gap: 8px; }
+.sl-meta { display: grid; margin-right: auto; min-width: 0; line-height: 1.3; }
+.sl-meta strong { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sl-meta .muted { font-size: 12.5px; }
+.sl-files { display: flex; flex-wrap: wrap; gap: 6px; }
+.sl-files a { text-decoration: none; }
+/* a 16:9 slide plus the viewer's toolbar, never taller than the window (the PDF opens with view=Fit: whole slide) */
+.sl-pdf { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9.8; max-height: calc(100vh - 110px); min-height: 320px;
+  border: 1px solid var(--line);
+  border-radius: 10px; background: var(--surface-2); }
+.sl-pdf-box { position: relative; }
+.sl-pdf.next { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+.sl-stale { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 10px; }
+.sl-nopdf-box { display: grid; justify-items: start; gap: 4px; padding: 28px; border: 1px dashed var(--line-strong);
+  border-radius: 12px; background: var(--surface); }
+.sl-nopdf-box p { margin: 0 0 6px; }
+.sl-empty { display: grid; justify-items: start; gap: 4px; }
+.sl-empty p { margin: 0; }
+
+.sl-slides { position: sticky; top: 90px; max-height: calc(100vh - 110px); overflow: auto; min-width: 0;
+  border-left: 1px solid var(--line); padding-left: 14px; }
+.sl-slides-head { position: sticky; top: 0; padding: 4px 0 8px; background: var(--bg); font-size: 13.5px; z-index: 1; }
+.sl-slide-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.sl-slide { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px; width: 100%; text-align: left;
+  border: 0; background: none; color: var(--ink); font: inherit; padding: 7px 8px; border-radius: 8px; cursor: pointer; }
+.sl-slide:hover:not(:disabled) { background: var(--surface-2); }
+.sl-slide:disabled { cursor: default; }
+.sl-slide.hidden-slide { opacity: .55; }             /* hidden in PowerPoint: not in the PDF */
+.sl-slide.on { background: var(--surface-2); box-shadow: inset 2px 0 0 var(--brand); }
+.sl-slide-n { font: 600 12px/1.6 var(--mono); color: var(--faint); text-align: right; font-variant-numeric: tabular-nums; }
+.sl-slide.on .sl-slide-n { color: var(--brand); }
+.sl-slide-text { display: grid; gap: 2px; min-width: 0; }
+.sl-slide-title { font-size: 13.5px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.sl-slide-notes { font-size: 12.5px; line-height: 1.45; color: var(--muted); white-space: pre-line;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sl-slide.on .sl-slide-notes { display: block; color: var(--ink); }
+
+@media (max-width: 1180px) {
+  .sl-viewer { grid-template-columns: 200px minmax(0, 1fr); }
+  .sl-viewer.toc-hidden { grid-template-columns: 0px minmax(0, 1fr); }
+  .sl-slides { grid-column: 2; position: static; max-height: none; border-left: 0; padding-left: 0; }
+  .sl-viewer.toc-hidden .sl-slides { margin-left: -20px; }
+}
+@media (max-width: 860px) {
+  .sl-viewer, .sl-viewer.toc-hidden { grid-template-columns: minmax(0, 1fr); }
+  .sl-toc { position: static; max-height: 220px; }
+  .sl-viewer.toc-hidden .sl-toc { display: none; }
+  .sl-viewer.toc-hidden .sl-main, .sl-viewer.toc-hidden .sl-slides { margin-left: 0; }
+  .sl-slides { grid-column: 1; }
+  .sl-pdf { height: 70vh; min-height: 360px; }
+}

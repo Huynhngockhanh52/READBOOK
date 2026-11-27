@@ -1,0 +1,223 @@
+# Field tree (lĩnh vực): at most 3 levels, 2 spaces of indent per level.
+# "[Group]" lines group the top-level fields in the tabs (display only, not a level).
+# On start the app only ADDS fields from this file and keeps order and groups in step with it.
+# To rename, remove or move fields with books in them, use: .venv\Scripts\python -m library retaxonomy
+# Empty fields are hidden in the app but the LLM can still choose them for new books.
+
+[Cybersecurity]
+Cybersecurity Foundations
+  Security Fundamentals
+  Governance, Risk & Compliance
+    Risk Management
+    Standards & Frameworks
+    Security Audit
+  Certifications
+    Ethical Hacking Certifications
+    Security Management Certifications
+    Networking Certifications
+    Cloud Certifications
+  Security Awareness & Human Factors
+  Careers
+Offensive Security
+  Penetration Testing
+    Methodology & Kali Linux
+    Reconnaissance & Attack Surface
+    Offensive Scripting
+    Active Directory Attacks
+  Web Application Security
+    Web App Testing
+    Bug Bounty
+    API Security
+  Red Teaming & Adversary Emulation
+    Adversary Emulation
+    Purple Teaming
+    C2 & Tradecraft
+  Wireless & Physical Security
+  Social Engineering
+Malware & Reverse Engineering
+  Reverse Engineering
+    Binary Analysis
+    Mobile App Reverse Engineering
+    Firmware Analysis
+  Vulnerability Research & Exploitation
+    Exploit Development
+    Fuzzing
+  Malware Analysis
+    Windows Malware
+    macOS & Mobile Malware
+    Ransomware
+  Malware Development & Evasion
+Defensive Security
+  Security Operations
+    SOC & SIEM
+    Threat Hunting & Detection Engineering
+    Endpoint Security
+  Cyber Threat Intelligence
+  Vulnerability Management
+  Security Automation & SOAR
+  Security Architecture
+    Zero Trust & Segmentation
+    Secure System Design
+  Network Security
+  Identity, Authentication & Biometrics
+Application & Cloud Security
+  Secure Coding
+  DevSecOps & Supply Chain Security
+  Cloud Security
+    AWS Security
+    Azure Security
+    Kubernetes Security
+  Mobile Application Security
+Digital Forensics & Incident Response
+  Incident Response
+  Computer Forensics
+    Windows Forensics
+    Forensic Toolkits
+  Memory Forensics
+  Mobile Forensics
+    Android Forensics
+    iOS Forensics
+  Network Forensics
+  Cloud Forensics
+  Forensics Research & Standards
+Cybercrime, Intelligence & Privacy
+  Cybercrime & Criminology
+  Cyber Law & Regulation
+  Cyber Warfare & Intelligence
+  Disinformation & Influence Operations
+  OSINT
+  Privacy & Anonymity
+    Anonymity & Tor
+    Privacy Engineering & Anonymization
+    Data Protection & GDPR
+OT, ICS & IoT Security
+  Industrial Control Systems
+  IoT & Embedded Security
+  Hardware Hacking & Side Channels
+  Automotive & Drone Security
+
+[Cryptography & Blockchain]
+Cryptography
+  Cryptography Fundamentals
+  Applied Cryptography
+  Cryptographic Protocols & PKI
+  Cryptanalysis & Attacks
+  Quantum & Post-Quantum Cryptography
+Blockchain & Cryptocurrency
+  Bitcoin & Lightning Network
+  Ethereum & Smart Contracts
+  Blockchain Development & DeFi
+  Smart Contract Security
+
+[Artificial Intelligence]
+AI Security
+  Security of AI Systems
+    Adversarial Machine Learning
+    LLM Security & Privacy
+    Agentic AI Security
+    Privacy-Preserving ML
+  AI for Cybersecurity
+    Offensive AI
+    Defensive AI
+  AI Governance & Safety
+Machine Learning & Deep Learning
+  ML Foundations
+  Deep Learning
+  Natural Language Processing
+  Computer Vision & Multimodal
+  Generative Models
+  Scientific Machine Learning
+  Graph Machine Learning
+  Time Series & Forecasting
+  Reinforcement Learning
+  Explainable & Trustworthy AI
+  MLOps
+Large Language Models
+  LLM Foundations & Architecture
+    Transformers
+    Pretraining & Fine-tuning
+    LLM Evaluation
+    Vision-Language Models
+    Small & Domain-Specific Models
+  LLM Application Development
+  Prompt Engineering
+  Context Engineering
+  Retrieval-Augmented Generation
+  LLMOps & Serving
+AI Agents
+  Agent Foundations
+  Agent Platforms & Infrastructure
+    Agent Memory & Skills
+    Cloud Agent Platforms
+  Agent Protocols & Tools
+  Multi-Agent Systems
+  Agent Evaluation & Observability
+  AI-Assisted Software Engineering
+    Harness Engineering
+    Vibe Coding & Agentic Engineering
+
+[Infrastructure & Software]
+Computer Networking
+  Networking Fundamentals
+  Network Automation & Programmability
+  Mobile & 5G Networks
+  Data Center & Cloud Networking
+  SDN & Network Virtualization
+  Wireless Networking
+Operating Systems & Administration
+  Linux & Shell
+  Windows Server & PowerShell
+  Operating System Internals
+Cloud & DevOps
+  Cloud Platforms
+    AWS
+    Microsoft Azure
+    Google Cloud
+  Containers & Kubernetes
+  Platform Engineering
+  Infrastructure as Code
+  SRE & Observability
+Software Engineering
+  Software Architecture & Design
+  Programming Languages
+    Python
+    Rust
+    Go
+    C & C++
+    C# & .NET
+  Web Development
+  Mobile App Development
+  Software Testing
+Data Science & Engineering
+  Data Engineering
+  Big Data & Distributed Processing
+  Databases
+  Data Governance & Quality
+  Data Analysis & Statistics
+  Data Visualization & Communication
+  Web Scraping & Data Mining
+Hardware & Embedded Systems
+  Embedded Systems
+  Drones & Robotics
+  Computer Architecture
+  Quantum Computing
+
+[Foundations & Interdisciplinary]
+Mathematics & Theory
+  Mathematics for Machine Learning
+  Probability & Statistics
+  Algorithms & Data Structures
+  Discrete Mathematics & Theory of Computation
+Education & Research
+  Research Methods & Academic Writing
+  Technical Writing & Translation
+  Digital Competence & Education
+Technology, Business & Society
+  AI in Organizations
+  Project Management
+  FinTech & Quantitative Finance
+  Digital Transformation
+  Technology Policy & Ethics
+
+[Other]
+Uncategorized

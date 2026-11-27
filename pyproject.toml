@@ -1,0 +1,9 @@
+[tool.pytest.ini_options]
+# python -m pytest   (tests/utils, translate, slide và tests/lib của module library)
+testpaths = ["tests"]
+pythonpath = ["src/code"]
+addopts = "-q -p no:cacheprovider"
+filterwarnings = [
+    "ignore:builtin type .* has no __module__ attribute:DeprecationWarning",
+    "ignore::DeprecationWarning:starlette.*",
+]

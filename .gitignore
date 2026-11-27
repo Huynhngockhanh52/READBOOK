@@ -1,4 +1,23 @@
-data
-config/
+# ---------- READBOOK ----------
+/datas/
+/logs/
+config/env.py
+config/env_split.py
+
+# ---------- Python ----------
 __pycache__/
 *.py[cod]
+.venv/
+.pytest_cache/
+
+# ---------- BOOKS: sách PDF/EPUB (vài GB), gồm cả inbox adds/ ----------
+/BOOKS/
+
+# ---------- data/: chỉ theo dõi data/management (taxonomy.txt, summaries/, paths/, meta/, history/) ----------
+# data/<năm>/<sách>/ (bản dịch, slide) là dữ liệu sinh ra trên máy
+/data/*
+!/data/management/
+/data/management/library.db
+/data/management/library.db-*
+/data/management/covers/
+/data/management/backup/

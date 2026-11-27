@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 900" font-family="Segoe UI, system-ui, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5d6963"/></marker>
+    <style>
+      .box { fill: #eef6f2; stroke: #3d8a74; stroke-width: 1.3; }
+      .src { fill: #fbf4ea; stroke: #b8611c; stroke-width: 1.3; }
+      .del { fill: #fbecea; stroke: #a8432f; stroke-width: 1.3; }
+      .q { fill: #fff; stroke: #8a6410; stroke-width: 1.3; stroke-dasharray: 5 4; }
+      .t { font-size: 15px; font-weight: 600; fill: #1d2622; }
+      .c { font-size: 12.5px; fill: #1f6f5c; font-family: Consolas, monospace; }
+      .s { font-size: 12.5px; fill: #5d6963; }
+      .ar { stroke: #5d6963; stroke-width: 1.6; fill: none; marker-end: url(#a); }
+      .lab { font-size: 12px; fill: #5d6963; font-style: italic; }
+      .sec { font-size: 13px; font-weight: 700; fill: #8a6410; }
+    </style>
+  </defs>
+  <rect width="1040" height="900" fill="#fff"/>
+  <text x="520" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#1d2622">Quét sách và tạo bìa: services/scanner.py + covers.py</text>
+
+  <text class="sec" x="40" y="70">Phần 1: đối chiếu thư mục với cơ sở dữ liệu</text>
+  <rect class="src" x="40" y="84" width="440" height="64" rx="10"/>
+  <text class="t" x="60" y="110">File đang có trên đĩa</text>
+  <text class="c" x="60" y="132">_book_files(sources): mọi .pdf / .epub</text>
+  <rect class="src" x="560" y="84" width="440" height="64" rx="10"/>
+  <text class="t" x="580" y="110">File đã biết trong cơ sở dữ liệu</text>
+  <text class="c" x="580" y="132">books_repo.all_files(): bảng files</text>
+  <path class="ar" d="M260,148 L260,172 L500,172 L500,190"/>
+  <path class="ar" d="M780,148 L780,172 L540,172 L540,190"/>
+  <rect class="q" x="330" y="192" width="380" height="44" rx="10"/>
+  <text class="t" x="520" y="220" text-anchor="middle">So sánh theo tên file (không phân biệt hoa thường)</text>
+
+  <path class="ar" d="M400,236 L400,260 L200,260 L200,282"/>
+  <text class="lab" x="210" y="254">có trong DB, mất trên đĩa</text>
+  <path class="ar" d="M640,236 L640,260 L760,260 L760,282"/>
+  <text class="lab" x="650" y="254">có trên đĩa, chưa có trong DB</text>
+
+  <rect class="del" x="40" y="284" width="320" height="64" rx="10"/>
+  <text class="t" x="60" y="310">Xoá dòng file</text>
+  <text class="c" x="60" y="332">books_repo.delete_file()</text>
+
+  <rect class="box" x="440" y="284" width="560" height="230" rx="10"/>
+  <text class="t" x="460" y="310">Thêm file: _add_file()</text>
+  <text class="c" x="460" y="340">1  naming.parse_stem()</text>
+  <text class="s" x="660" y="340">“Tên sách (2024) MEAP” → tên, năm, nhãn</text>
+  <text class="c" x="460" y="368">2  books_repo.find_by_stem()</text>
+  <text class="s" x="680" y="368">đã có cuốn cùng tên? → gắn file vào</text>
+  <text class="s" x="680" y="386">cuốn đó: PDF + EPUB chung một thẻ</text>
+  <text class="c" x="460" y="414">3  books_repo.create()</text>
+  <text class="s" x="660" y="414">cuốn mới; thư mục cũ lấy từ</text>
+  <text class="s" x="660" y="432">origins.load_origins() (đọc file log)</text>
+  <text class="c" x="460" y="460">4  _pdf_info()</text>
+  <text class="s" x="600" y="460">số trang; ít chữ ở 12 trang đầu = bản scan</text>
+  <text class="c" x="460" y="488">5  books_repo.add_file()</text>
+  <text class="s" x="660" y="488">ghi vào bảng files</text>
+
+  <path class="ar" d="M200,348 L200,560 L440,560"/>
+  <path class="ar" d="M720,514 L720,560 L620,560"/>
+  <rect class="box" x="440" y="540" width="180" height="44" rx="10"/>
+  <text class="c" x="530" y="567" text-anchor="middle">refresh_missing()</text>
+  <text class="s" x="640" y="598">cuốn không còn file nào →</text>
+  <text class="s" x="640" y="613">missing = 1, ẩn khỏi kệ</text>
+
+  <text class="sec" x="40" y="626">Phần 2: tạo bìa cho cuốn chưa có (_ensure_covers → covers.make_cover)</text>
+  <path class="ar" d="M530,584 L530,640"/>
+  <rect class="q" x="300" y="642" width="460" height="50" rx="10"/>
+  <text class="t" x="530" y="664" text-anchor="middle">Có bản EPUB và EPUB khai báo ảnh bìa?</text>
+  <text class="c" x="530" y="684" text-anchor="middle">_epub_cover_image(): đọc OPF (cover-image / meta cover)</text>
+  <path class="ar" d="M760,667 L860,667 L860,780"/>
+  <text class="lab" x="770" y="658">có</text>
+  <path class="ar" d="M530,692 L530,716"/>
+  <text class="lab" x="540" y="710">không</text>
+  <rect class="box" x="300" y="718" width="460" height="50" rx="10"/>
+  <text class="t" x="530" y="740" text-anchor="middle">Chụp trang 1 của file bằng PyMuPDF</text>
+  <text class="c" x="530" y="760" text-anchor="middle">_render_first_page(): co về rộng 360px</text>
+  <path class="ar" d="M530,768 L530,792"/>
+  <rect class="q" x="300" y="794" width="460" height="44" rx="10"/>
+  <text class="t" x="530" y="814" text-anchor="middle">Trang gần như trắng trơn? (_is_blank)</text>
+  <text class="s" x="530" y="831" text-anchor="middle">có → thử file kế tiếp; hết file → bìa thay thế vẽ bằng chữ</text>
+  <path class="ar" d="M760,816 L800,816"/>
+  <text class="lab" x="764" y="808">không</text>
+  <rect class="src" x="802" y="782" width="210" height="72" rx="10"/>
+  <text class="t" x="907" y="808" text-anchor="middle">Lưu JPEG</text>
+  <text class="c" x="907" y="830" text-anchor="middle">data/covers/{id}.jpg</text>
+  <text class="s" x="907" y="848" text-anchor="middle">books.cover = tên file</text>
+</svg>

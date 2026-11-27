@@ -1,0 +1,129 @@
+/* Account page (js/account/*). Builds on the table, head and button styles of translate.css and the tokens of app.css,
+   so light and dark themes follow. */
+
+.acc-lead { margin: 6px 0 0; max-width: 64ch; font-size: 14px; }
+
+/* ---------- table of accounts ---------- */
+.acc-table td { height: 44px; }
+.acc-table .acc-sw { width: 84px; text-align: center; white-space: nowrap; }
+.acc-table .acc-sw input { width: 17px; height: 17px; accent-color: var(--brand); cursor: pointer; }
+.acc-name strong { font-weight: 600; }
+.acc-kind { display: inline-block; font-size: 12px; line-height: 1.5; padding: 1px 8px; border-radius: 999px;
+  border: 1px solid var(--line-strong); color: var(--muted); }
+.acc-kind.class { border-color: color-mix(in srgb, var(--brand) 55%, var(--line)); color: var(--brand); }
+.acc-kind.admin { border-color: transparent; background: var(--brand); color: var(--bg); }
+.acc-seen { white-space: nowrap; }
+.acc-acts { white-space: nowrap; text-align: right; }
+.acc-acts .btn + .btn { margin-left: 4px; }
+.acc-del { color: var(--reading); }
+.acc-row.viewer td { color: var(--muted); }
+.acc-row.locked td:not(.acc-acts) { opacity: .55; }
+.acc-lock { margin-left: 8px; font-size: 11.5px; font-weight: 600; color: var(--warn); background: var(--warn-soft);
+  border-radius: 5px; padding: 1px 6px; }
+
+/* ---------- dialogs ---------- */
+.acc-dlg { width: min(560px, 94vw); max-height: 88vh; border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px;
+  background: var(--surface); color: var(--ink); box-shadow: var(--shadow-lg); }
+.acc-dlg::backdrop { background: rgb(0 0 0 / .45); }
+.acc-dlg-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.acc-dlg-head h2 { margin: 0; font-size: 19px; }
+.acc-dlg-foot { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 14px; }
+.acc-dlg input[type="search"], .acc-field input { width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1px solid var(--line-strong);
+  border-radius: 9px; background: var(--surface); color: var(--ink); font: inherit; }
+.acc-field { display: grid; gap: 5px; margin-top: 14px; }
+.acc-field > span { font-size: 13px; font-weight: 600; }
+.acc-field small { font-size: 12px; }
+.acc-show { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 13px; color: var(--muted); }
+
+.acc-form-error { margin: 10px 0 0; color: var(--reading); font-size: 13px; }
+.acc-form-error:empty { display: none; }
+
+/* a book and its chapters (tab "Cấp chương", Theo lớp) */
+.acc-book { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.acc-book.some, .acc-book.all { border-color: color-mix(in srgb, var(--brand) 45%, var(--line)); }
+.acc-book > summary { display: flex; align-items: center; gap: 10px; padding: 8px 10px; cursor: pointer; list-style: none; }
+.acc-book > summary::-webkit-details-marker { display: none; }
+.acc-book > summary::before { content: "▸"; color: var(--faint); transition: transform .15s ease; }
+.acc-book[open] > summary::before { transform: rotate(90deg); }
+.acc-book-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acc-book-n { font: 600 12px/1.6 var(--mono); color: var(--brand); font-variant-numeric: tabular-nums; }
+.acc-book-acts { display: flex; gap: 4px; }
+.acc-chaps { list-style: none; margin: 0; padding: 0 10px 8px; display: grid; gap: 1px; }
+.acc-chap { display: grid; grid-template-columns: 18px 84px minmax(0, 1fr) 76px 64px; gap: 8px; align-items: center;
+  padding: 5px 6px; border-radius: 7px; cursor: pointer; font-size: 13.5px; }
+.acc-chap:hover { background: var(--surface-2); }
+.acc-chap input { width: 16px; height: 16px; accent-color: var(--brand); }
+.acc-chap-key { font: 12px/1.6 var(--mono); color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acc-chap-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acc-st { font-size: 12px; color: var(--faint); }
+.acc-st.ok { color: var(--done); }
+
+@media (max-width: 720px) {
+  .acc-acts { white-space: normal; }
+  .acc-chap { grid-template-columns: 18px 44px minmax(0, 1fr); }
+  .acc-chap .acc-st { display: none; }
+  .gr-books .acc-chap { grid-template-columns: 18px 44px minmax(0, 1fr); }
+}
+
+/* ---------- tabs ---------- */
+.acc-tabs { margin: 0 0 16px; }
+.acc-table-head { justify-content: space-between; }
+
+/* ---------- tab "Cấp chương" (js/account/grants.js) ---------- */
+.gr-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px; }
+.gr-search { flex: 1 1 240px; max-width: 420px; padding: 7px 12px; border: 1px solid var(--line-strong); border-radius: 9px;
+  background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; }
+.gr-fold { display: flex; gap: 4px; margin-left: auto; }
+.gr-save { position: sticky; top: calc(var(--header-h, 64px) + 4px); z-index: 3; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 8px 12px; margin-bottom: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface);
+  box-shadow: var(--shadow-sm); font-size: 13.5px; }
+.gr-save > span { margin-right: auto; }
+.gr-dirty { color: var(--warn); font-weight: 600; }
+.gr-empty { padding: 24px; border: 1px dashed var(--line-strong); border-radius: 12px; }
+.gr-empty p { margin: 0; }
+.gr-row { user-select: none; }
+.gr-row.on { background: color-mix(in srgb, var(--brand) 7%, transparent); }
+.gr-row.on:hover { background: color-mix(in srgb, var(--brand) 12%, transparent); }
+
+/* Theo lớp: classes on the left, books on the right */
+.gr-class { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 20px; align-items: start; }
+.gr-classes { position: sticky; top: calc(var(--header-h, 64px) + var(--gr-save-h, 48px) + 16px); display: grid; gap: 3px;
+  max-height: calc(100vh - var(--header-h, 64px) - var(--gr-save-h, 48px) - 32px); overflow: auto; }
+.gr-class-btn { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; text-align: left;
+  border: 0; border-radius: 8px; background: none; color: var(--ink); font: inherit; font-size: 14px; padding: 8px 10px; cursor: pointer; }
+.gr-class-btn:hover { background: var(--surface-2); }
+.gr-class-btn[aria-pressed="true"] { background: var(--surface-2); box-shadow: inset 2px 0 0 var(--brand); font-weight: 600; }
+.gr-class-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gr-class-n, .gr-col-n { font: 600 12px/1.6 var(--mono); color: var(--brand); font-variant-numeric: tabular-nums; }
+.gr-books { display: grid; gap: 8px; min-width: 0; }
+.gr-head { margin: 0 0 2px; font-size: 14px; }
+.gr-books .acc-chap { grid-template-columns: 18px 84px minmax(0, 1fr) 84px 64px; }
+
+/* So sánh: one row per chapter, one column per class */
+.gr-cmp-wrap { overflow: auto; max-height: calc(100vh - 210px); border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.gr-cmp { border-collapse: separate; border-spacing: 0; font-size: 13.5px; width: 100%; }
+.gr-cmp th, .gr-cmp td { padding: 6px 10px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.gr-cmp thead th { position: sticky; top: 0; z-index: 2; background: var(--surface-2); font-size: 12.5px; color: var(--muted); }
+.gr-cmp .gr-sticky { position: sticky; left: 0; z-index: 1; text-align: left; font-weight: 400; min-width: 420px;
+  border-right: 1px solid var(--line); }
+.gr-cmp thead .gr-corner { z-index: 3; }
+.gr-col { width: 120px; min-width: 96px; text-align: center; white-space: nowrap; }
+.gr-col-name { display: block; color: var(--ink); font-weight: 600; }
+.gr-cmp .gr-book-row > * { background: var(--surface-2); }
+.gr-book-row .gr-sticky strong { font-weight: 600; }
+.gr-twist { border: 0; background: none; color: var(--faint); font: inherit; width: 22px; cursor: pointer; padding: 0; }
+.gr-chap-cell { display: grid; grid-template-columns: 22px 84px minmax(0, 1fr) 76px 64px; gap: 8px; align-items: center; }
+.gr-chap-cell::before { content: ""; }
+.gr-chap-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gr-cell { text-align: center; cursor: pointer; user-select: none; }
+.gr-cell input { width: 16px; height: 16px; accent-color: var(--brand); cursor: pointer; }
+.gr-cmp tr:hover > * { background: color-mix(in srgb, var(--brand) 6%, var(--surface)); }
+.gr-cell.on { background: color-mix(in srgb, var(--brand) 9%, var(--surface)); }
+.gr-cmp tr:hover > .gr-cell.on { background: color-mix(in srgb, var(--brand) 15%, var(--surface)); }
+.gr-col .acc-lock { display: inline-block; margin: 2px 0 0; }
+
+@media (max-width: 860px) {
+  .gr-class { grid-template-columns: minmax(0, 1fr); }
+  .gr-classes { position: static; display: flex; overflow-x: auto; max-height: none; }
+  .gr-fold { margin-left: 0; }
+}
