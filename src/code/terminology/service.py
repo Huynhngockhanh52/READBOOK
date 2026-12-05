@@ -12,7 +12,7 @@ from typing import Any
 from utils.config import ConfigError, getRoot
 
 YEAR, TITLE = "terms", "Thuật ngữ"
-STEPS = ("1", "2", "12")
+STEPS = ("1", "2", "12", "f")                       # f: AI lọc thuật ngữ của các cuốn trong keys (gọi model)
 OPTIONS = ("field", "scope_name", "model", "redo")
 
 
@@ -21,7 +21,7 @@ def commandFor(settings: Any, run: dict[str, Any], python: str = sys.executable)
         raise ConfigError(f'Lượt Thuật ngữ phải có year "{YEAR}" và title "{TITLE}"')
     steps = str(run.get("steps") or "")
     if steps not in STEPS:
-        raise ConfigError(f"Bước Thuật ngữ không hợp lệ: {steps!r} (giai đoạn A: 1, 2 hoặc 12)")
+        raise ConfigError(f"Bước Thuật ngữ không hợp lệ: {steps!r} (1, 2, 12, hoặc f: AI lọc thuật ngữ)")
     options = dict(run.get("options") or {})
     unknown = set(options) - set(OPTIONS)
     if unknown:
@@ -37,6 +37,10 @@ def commandFor(settings: Any, run: dict[str, Any], python: str = sys.executable)
             cmd += ["--field", str(int(field))]
         except (TypeError, ValueError):
             raise ConfigError(f"Lĩnh vực không hợp lệ: {field!r}") from None
+    if steps == "f":
+        if not keys:
+            raise ConfigError("AI lọc thuật ngữ cần chỉ rõ cuốn sách")
+        cmd += ["--model", str(run.get("model") or options.get("model") or "claude")]
     if keys:
         cmd += ["--books", "|".join(keys)]
     return cmd

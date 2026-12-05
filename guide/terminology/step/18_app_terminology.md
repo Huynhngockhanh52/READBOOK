@@ -300,3 +300,13 @@ Mỗi giai đoạn có kế hoạch riêng, viết khi bắt đầu giai đoạn
 - Bước gộp nhanh hơn khoảng 3 lần (60 cuốn × 3.000 dòng: 6,1 s → 2,2 s); DB bận thì chờ tới 60 s thay vì báo lỗi.
 - Lỗi nhỏ: bí danh hiện đúng cách viết, nút đổi tên thành "Không gộp"; thêm / đổi tên trùng tên đã có bị từ chối; file `.txt` dán tay bị xoá thì bỏ luôn kết quả cũ; mỗi thuật ngữ tối đa 6 liên kết "cùng trang"; xoá nhóm trong sổ thì xoá trong bảng tra; PUT vào sổ đã xoá trả 409; tên sách dạng đường dẫn bị từ chối; bấm nhanh không còn hiện nhầm cuốn / thuật ngữ.
 - `terminology.db` lên phiên bản 2 (thêm `aliases.name`): DB cũ tự xoá và dựng lại từ file khi mở.
+
+## Đã làm (giai đoạn B, thử 50 thuật ngữ, 2026-11-27)
+
+- **Bước 4** (`run.py -s 4`): `terminology/excerpt.py` (đoạn trích ở đúng trang PDF: câu chứa thuật ngữ ± 1 câu, ≤ 400 ký tự, tối đa 3 cuốn, tổng ≤ 8.000), `termfile.py` (đọc/ghi `terms/<key>.md`, mục `ban` không bị ghi đè, `category` đặt tay giữ nguyên), `write.py` (chọn thuật ngữ, gọi model từng thuật ngữ, kiểm JSON, thử lại một lần, ghi nhật ký `ai … VIẾT`). Prompt `src/instructions/term_write.md`. Mục "Đọc trong sách" do app viết từ các lần xuất hiện (trang gộp thành khoảng 27–33).
+- **Chọn thuật ngữ** (`--top N --field <id>` hoặc `--keys`): gặp ở nhiều cuốn nhất, bỏ mục rác, từ quá chung (models, architecture, features…), tên hãng (OpenAI, Anthropic, ChatGPT…) và "AI X" khi đã có "X".
+- **Đã chạy:** 50 thuật ngữ của AI Agents (lĩnh vực 216) bằng Claude CLI (`non-claude`, 3 song song): 50/50 file, 0 lỗi; 46 thuật ngữ có 3 đoạn trích, 4 có 2.
+- **Giao diện:** Terminology › Tra cứu › **Trang học** (`js/terminology/study.js`): danh sách 50 trang, trục số mục, mục lục bên phải, câu hỏi bấm để xem đáp án, Liên quan bấm được; bảng Thuật ngữ có nhãn "Trang học" và nút "Mở trang học". API `GET /api/terms/page/{key}`; danh sách / chi tiết / số liệu có cờ `page`.
+- **Thử ngẫu nhiên một cuốn (Agentic Mesh):** `run.py -s 4 --books "Agentic Mesh (2026)" --random 50 --seed 2026`. Chỉ chọn thuật ngữ từng là mục chính trong Index (mục con kiểu "origins of", "benefits of" bị bỏ), đoạn trích và "Đọc trong sách" ưu tiên cuốn đó. Tìm đoạn trích theo nhiều cách viết của tên (số ít, phần trong ngoặc, viết tắt, "X, Y" → "Y X", "a/b"), khớp nguyên từ, nối chữ ngắt dòng bằng gạch nối Unicode; sách diễn đạt khác thì lấy câu chứa đủ các từ chính. 47/50 trang có đoạn trích. Trang học có ô chọn phạm vi (`GET /api/terms/pages`).
+- **Chưa làm:** bước 3 (gom cụm, tầng): mỗi trang hiện tự đặt tên cụm nên tên cụm chưa thống nhất; chạy bước 4 qua hàng đợi chung từ app (có ước tính trước khi chạy); sơ đồ động (giai đoạn C).
+

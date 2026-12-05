@@ -1,276 +1,13 @@
-// Admin page, three tabs:
-//   Công cụ             - run the tools (rescan, new books in BOOKS/adds, summaries, learning paths) and watch the log;
-//                         tools run on the server one at a time (services/jobs.py), this page polls;
-//   Quản lý sách        - every book in a table with filters and quick edits (bookManager.js);
-//   Không gian lộ trình - build learning paths by hand (services/workspace.py) or edit the LLM path of a branch.
+// The path workspace (services/workspace.py): build learning paths by hand, or edit the LLM path of a branch —
+// drag books between columns, add columns, link "read first" arrows (components/pathBoard.js). Moved unchanged.
 import { api } from "../api.js";
 import { fieldStyle } from "../fieldStyle.js";
 import { bookById, branchArranged, branchLinks, LEVEL_LABELS, removeCustomPath, replaceBook, replaceBranchLayout, replaceBranchLinks,
   replaceCustomPath, setState, state, topOf, tree } from "../store.js";
 import { fold, h, keepFocus, mount, storage, toast } from "../utils.js";
-import { renderBookManager } from "./bookManager.js";
-import { MAX_COLS, pathBoard } from "./pathBoard.js";
-
-const STATUS = { running: "Đang chạy", stopping: "Đang dừng", done: "Xong", stopped: "Đã dừng", failed: "Lỗi" };
-const isBusy = (job) => job?.status === "running" || job?.status === "stopping";
-const MODELS = [["claude", "Claude CLI (claude -p)"], ["codex", "Codex CLI"], ["api", "Gemini API"]];
-const POLL_MS = 1500;
-const SECTIONS = [["tools", "Công cụ"], ["books", "Quản lý sách"], ["paths", "Không gian lộ trình"]];
-
-const ui = {
-  section: storage.get("adminSection", "tools"),         // which tab of the page is open
-  overview: null,
-  loading: false,
-  job: null,
-  llm: "claude", jobs: 3, limit: 30, force: false,      // tool settings
-  pathField: "", pathForce: false,
-  ws: null,                                              // path workspace: { kind: "custom" | "branch", id }
-  wsQuery: "", newTitle: "", renaming: false, branchFilter: "",
-};
-let root, reload, timer;
-
-export function initAdmin(el, { onLibraryChanged }) {
-  root = el;
-  reload = onLibraryChanged;
-}
-
-export function renderAdmin(el) {
-  root = el;
-  if (!ui.overview && !ui.loading) refresh();
-  // after the first paint, a change in the library (a level, a mark, an arrow, a path) only re-draws the numbers
-  // and the open tab, so the tool settings keep their state and the page does not jump
-  if (root.querySelector(".adm-sections") && ui.overview) {
-    const stats = root.querySelector(".adm-stats");
-    if (stats) stats.replaceWith(statsRow());
-    if (ui.section === "paths") paintWorkspace();
-    if (ui.section === "books") paintBooks();
-  } else paint();
-}
-
-async function refresh() {
-  ui.loading = true;
-  try {
-    ui.overview = await api.overview();
-    ui.job = ui.overview.job;
-    if (isBusy(ui.job)) poll();
-  } catch (err) {
-    toast(`Không tải được trang quản trị: ${err.message}`, { error: true });
-  } finally {
-    ui.loading = false;
-  }
-  if (state.page === "admin") paint();
-}
-
-function paint() {
-  if (!root) return;
-  keepFocus(root, () => mount(root,
-    h("header", { class: "rm-head" },
-      h("p", { class: "eyebrow" }, h("span", { class: "dot", "aria-hidden": "true" }), "Quản trị"),
-      h("h1", { id: "adm-title" }, "Công cụ, sách và lộ trình học"),
-      h("p", { class: "lead" }, "Chạy các bước xử lý thư viện, sửa nhanh từng cuốn, rồi dựng lộ trình học bằng cách kéo thả. "
-        + "Mọi thay đổi đều được ghi ra file .md trong data/management, nên chạy lại công cụ không làm mất phần bạn đã sửa.")),
-    h("div", { class: "adm" },
-      statsRow(),
-      h("div", { class: "seg adm-sections", role: "group", "aria-label": "Phần của trang quản trị" },
-        SECTIONS.map(([key, label]) => h("button", { type: "button", "data-section": key, "aria-pressed": String(ui.section === key),
-          onClick: () => { ui.section = key; storage.set("adminSection", key); paint(); } }, label))),
-      sectionBody())));
-  if (ui.section === "books") paintBooks();
-  scrollLog();
-}
-
-function sectionBody() {
-  if (ui.section === "books") {
-    return h("section", { "aria-labelledby": "adm-books-t" },
-      h("h2", { id: "adm-books-t" }, "Quản lý sách"),
-      h("p", { class: "adm-sub" }, "Lọc theo đánh dấu, sửa tay hay chưa, cấp độ, trạng thái; sửa cấp độ, trạng thái và đánh dấu ngay trên từng dòng. "
-        + "Bấm tên sách hoặc Mở để sửa lĩnh vực, tag, tóm tắt."),
-      h("div", { id: "adm-books" }));
-  }
-  if (ui.section === "paths") {
-    return h("section", { "aria-labelledby": "adm-ws-t" },
-      h("h2", { id: "adm-ws-t" }, "Không gian lộ trình"),
-      h("div", { id: "adm-ws" }, workspace()));
-  }
-  return [
-    h("section", { "aria-labelledby": "adm-tools-t" },
-      h("h2", { id: "adm-tools-t" }, "Công cụ"),
-      llmRow(),
-      h("div", { class: "adm-tools", id: "adm-tools" }, toolCards())),
-    h("section", { class: "adm-console", id: "adm-console", "aria-live": "polite" }, consoleBody()),
-  ];
-}
-
-/** Re-draw the book table in place, keeping the page where it is. */
-function paintBooks() {
-  const box = root?.querySelector("#adm-books");
-  if (!box) return;
-  const y = window.scrollY;
-  box.style.minHeight = `${box.offsetHeight}px`;
-  renderBookManager(box);
-  box.style.minHeight = "";
-  window.scrollTo({ top: y, behavior: "instant" });
-}
-
-// ---------- numbers ----------
-
-function statsRow() {
-  const c = ui.overview?.counts;
-  if (!c) return h("p", { class: "adm-hint" }, "Đang tải…");
-  const item = (n, label) => h("span", {}, h("b", {}, n), ` ${label}`);
-  return h("p", { class: "adm-stats" },
-    item(c.books, "cuốn"), item(c.summarized, "có tóm tắt"), item(c.leveled, "có cấp độ"),
-    item(c.edited, "bạn đã sửa tay"), item(ui.overview.adds.length, "file chờ trong BOOKS\\adds"));
-}
-
-// ---------- tools ----------
-
-function llmRow() {
-  return h("div", { class: "adm-row adm-llm" },
-    h("label", {}, "LLM ",
-      h("select", { "data-key": "llm", onChange: (e) => { ui.llm = e.target.value; } },
-        MODELS.map(([v, label]) => h("option", { value: v, selected: ui.llm === v }, label)))),
-    h("label", {}, "Gọi song song ",
-      h("input", { type: "number", min: 1, max: 6, value: ui.jobs, "data-key": "jobs",
-        onChange: (e) => { ui.jobs = clamp(e.target.value, 1, 6, 1); } })));
-}
-
-function toolCards() {
-  const busy = isBusy(ui.job);
-  const adds = ui.overview?.adds || [];
-  const branches = (ui.overview?.branches || []).filter((b) => b.leveled >= 2);
-  const run = (label, body, disabled = false) =>
-    h("button", { class: "btn", type: "button", disabled: busy || disabled, onClick: () => start(body) }, label);
-  return [
-    h("article", { class: "adm-card" },
-      h("h3", {}, "Quét lại thư mục"),
-      h("p", {}, "Đọc lại READBOOK\\BOOKS: file thêm hoặc mất, ảnh bìa, mục lục, và nhập các file .md tóm tắt, lộ trình bạn sửa ngoài app."),
-      run("Quét lại", { kind: "sync" })),
-    h("article", { class: "adm-card" },
-      h("h3", {}, "Xử lý sách mới"),
-      h("p", {}, "Sách chép vào BOOKS\\adds được đặt tên “Tên sách (Năm)”, chuyển vào BOOKS, rồi LLM viết tóm tắt, gán lĩnh vực, tag, cấp độ và nối vào lộ trình học. File trùng được để riêng trong adds\\_trung."),
-      adds.length ? h("ul", { class: "adm-adds" }, adds.map((n) => h("li", {}, n))) : h("p", {}, "Thư mục adds đang trống."),
-      run(adds.length ? `Xử lý ${adds.length} file` : "Xử lý sách mới", { kind: "ingest" }, !adds.length)),
-    h("article", { class: "adm-card" },
-      h("h3", {}, "Viết tóm tắt"),
-      h("p", {}, "LLM đọc mục lục và lời nói đầu của những cuốn chưa có tóm tắt. Cuốn bạn đã sửa tay giữ nguyên lĩnh vực, cấp độ, tag; LLM chỉ điền phần còn trống."),
-      h("label", {}, "Số cuốn (0 = tất cả chưa có)",
-        h("input", { type: "number", min: 0, max: 1000, value: ui.limit, "data-key": "limit",
-          onChange: (e) => { ui.limit = clamp(e.target.value, 0, 1000, 30); } })),
-      h("label", {}, "Viết lại cả cuốn đã có",
-        h("input", { type: "checkbox", checked: ui.force, "data-key": "force", onChange: (e) => { ui.force = e.target.checked; } })),
-      run("Viết tóm tắt", { kind: "summarize" })),
-    h("article", { class: "adm-card" },
-      h("h3", {}, "Tạo lộ trình học"),
-      h("p", {}, "LLM nối các cuốn đã có cấp độ trong từng nhánh thành mũi tên “đọc trước, đọc sau”. Nhánh bạn đã chỉnh tay được giữ nguyên, trừ khi chọn ghi đè."),
-      h("label", { class: "stack" }, "Nhánh",
-        h("select", { "data-key": "path-field", onChange: (e) => { ui.pathField = e.target.value; } },
-          h("option", { value: "" }, `Tất cả (${branches.length} nhánh)`),
-          branches.map((b) => h("option", { value: b.field_id, selected: String(b.field_id) === ui.pathField },
-            `${b.path} (${b.leveled})`)))),
-      h("label", {}, "Ghi đè nhánh đã chỉnh tay",
-        h("input", { type: "checkbox", checked: ui.pathForce, "data-key": "path-force", onChange: (e) => { ui.pathForce = e.target.checked; } })),
-      run("Tạo lộ trình", { kind: "paths" }, !branches.length)),
-  ];
-}
-
-function clamp(value, lo, hi, fallback) {
-  const n = Number.parseInt(value, 10);
-  return Number.isNaN(n) ? fallback : Math.min(hi, Math.max(lo, n));
-}
-
-function jobBody(base) {
-  const body = { ...base, model: ui.llm === "api" ? "claude" : ui.llm, api: ui.llm === "api", jobs: ui.jobs };
-  if (base.kind === "summarize") Object.assign(body, { limit: ui.limit, force: ui.force });
-  if (base.kind === "paths" && base.field_id == null) {
-    Object.assign(body, { force: ui.pathForce, field_id: ui.pathField ? Number(ui.pathField) : null });
-  }
-  return body;
-}
-
-async function start(base) {
-  try {
-    const res = await api.startJob(jobBody(base));
-    ui.job = res.job;
-    paintJob();
-    poll();
-  } catch (err) {
-    toast(err.message, { error: true });
-  }
-}
-
-function poll() {
-  clearTimeout(timer);
-  timer = setTimeout(async () => {
-    let job;
-    try {
-      job = (await api.job()).job;
-    } catch {
-      poll();                     // server busy for a moment: try again
-      return;
-    }
-    const was = ui.job?.status;
-    ui.job = job;
-    if (isBusy(job)) {
-      if (state.page === "admin") paintConsole();
-      poll();
-      return;
-    }
-    if (was === "running" || was === "stopping") await finished(job);
-  }, POLL_MS);
-}
-
-async function finished(job) {
-  const text = { done: "xong", stopped: "đã dừng, phần làm xong được giữ lại" }[job.status] ?? "có lỗi, xem nhật ký";
-  toast(`${job.label}: ${text}`, { error: job.status === "failed" });
-  await reload();                 // new books, summaries, arrows
-  ui.overview = null;
-  await refresh();
-}
-
-// ---------- job console ----------
-
-function consoleBody() {
-  const job = ui.job;
-  if (!job) return [h("div", { class: "adm-console-h" }, "Nhật ký"), h("pre", { class: "adm-log" }, "Chưa chạy công cụ nào từ lúc mở thư viện.")];
-  return [
-    h("div", { class: "adm-console-h" },
-      h("span", {}, job.label), h("span", { class: `adm-status ${job.status}` }, STATUS[job.status]),
-      h("span", { class: "adm-time" }, `bắt đầu ${job.started}, ${job.elapsed} giây`),
-      isBusy(job) && job.kind !== "sync" ? h("button", {
-        type: "button", class: "btn small adm-stop", disabled: job.status === "stopping", onClick: stopJob,
-        title: "Không bắt đầu cuốn / nhánh mới; các lượt đang gọi LLM chạy nốt rồi dừng (thường dưới 1 phút)",
-      }, job.status === "stopping" ? "Đang dừng…" : "Dừng") : null),
-    h("pre", { class: "adm-log" }, job.lines.length ? job.lines.join("\n") : "…"),
-  ];
-}
-
-async function stopJob() {
-  try {
-    ui.job = (await api.stopJob()).job;
-    paintConsole();
-  } catch (err) {
-    toast(err.message, { error: true });
-  }
-}
-
-function paintConsole() {
-  const box = root?.querySelector("#adm-console");
-  if (!box) return;
-  mount(box, consoleBody());
-  scrollLog();
-}
-
-function paintJob() {
-  paintConsole();
-  const tools = root?.querySelector("#adm-tools");
-  if (tools) keepFocus(tools, () => mount(tools, toolCards()));
-}
-
-function scrollLog() {
-  const log = root?.querySelector(".adm-log");
-  if (log) log.scrollTop = log.scrollHeight;
-}
+import { MAX_COLS, pathBoard } from "../components/pathBoard.js";
+import { ctx, isBusy, ui } from "./shared.js";
+import { start } from "./jobs.js";
 
 // ---------- path workspace ----------
 
@@ -288,15 +25,15 @@ function currentWs() {
   return best ? { kind: "branch", id: best.field_id } : null;
 }
 
-function workspace() {
+export function workspace() {
   if (!ui.overview) return h("p", { class: "adm-hint" }, "Đang tải…");
   ui.ws = currentWs();
   return h("div", { class: "ws" }, wsSide(), h("div", { class: "ws-main" }, wsMain()));
 }
 
 /** Re-draw the workspace in place: the page, the board and the lists keep their scroll positions. */
-function paintWorkspace() {
-  const box = root?.querySelector("#adm-ws");
+export function paintWorkspace() {
+  const box = ctx.root?.querySelector("#adm-ws");
   if (!box) return;
   const y = window.scrollY;
   const keep = [".pb-scroll", ".ws-branches", ".ws-list"].map((sel) => [sel, box.querySelector(sel)])
@@ -361,7 +98,7 @@ function branchList() {
 }
 
 function paintBranchList() {
-  const old = root?.querySelector(".ws-branches");
+  const old = ctx.root?.querySelector(".ws-branches");
   if (old) old.replaceWith(branchList());
 }
 

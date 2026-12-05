@@ -14,6 +14,7 @@ class TermPaths:
         self.terms = self.root / "terms"          # file thuật ngữ: terms/<key>.md (giai đoạn B)
         self.scopes = self.root / "scopes"        # cụm và tầng theo lĩnh vực (giai đoạn B)
         self.figures = self.root / "figures"
+        self.filters = self.root / "filter"       # đề xuất AI lọc thuật ngữ của một cuốn: filter/<stem>.json (bước f)
         self.logs = self.root / "logs"            # nhật ký thay đổi: logs/changes-YYYY-MM.log
         self.db_dir = self.root / "db"
         self.db_file = self.db_dir / "terminology.db"
@@ -21,7 +22,7 @@ class TermPaths:
         self.merges = self.root / "merges.json"
 
     def make(self) -> "TermPaths":
-        for p in (self.notes, self.index, self.terms, self.scopes, self.figures, self.logs, self.db_dir, self.snaps):
+        for p in (self.notes, self.index, self.terms, self.scopes, self.figures, self.filters, self.logs, self.db_dir, self.snaps):
             p.mkdir(parents=True, exist_ok=True)
         return self
 

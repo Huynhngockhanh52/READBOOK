@@ -1,6 +1,6 @@
 // Tab Xử lý: pick a field (or some of its books), queue steps 1-2 (trích Index + gộp, no AI) on the shared queue as
 // one run of kind "term" — only one Terminology run at a time —, follow it in the queue panel, read the change log.
-import { addRun, qapi, renderQueue } from "../queue.js";
+import { addRun, qapi, watchQueue } from "../queue.js";
 import { runFor } from "../pipeline/status.js";
 import { h, mount, storage, toast } from "../utils.js";
 import { termApi } from "./api.js";
@@ -11,13 +11,13 @@ let picked = new Set();
 let logQuery = "";
 
 export async function renderProcess(el) {
-  const left = h("section", { class: "tm-col tm-proc" });
+  const left = h("section", { class: "tm-col tm-proc", id: "r-mrun" });
   const right = h("aside", { class: "tm-col tm-proc-side" });
   mount(el, h("div", { class: "tm-process" }, left, right));
   const queue = h("div", { class: "tm-queue" });
-  const log = h("div", { class: "tm-log" });
+  const log = h("div", { class: "tm-log", id: "r-mchg" });
   mount(right, h("h3", {}, "Hàng đợi"), queue, h("h3", {}, "Nhật ký thay đổi"), log);
-  renderQueue(queue, () => { paintLeft(left); paintLog(log); });
+  watchQueue(queue, () => { paintLeft(left); paintLog(log); });
   paintLog(log);
   await paintLeft(left);
 }

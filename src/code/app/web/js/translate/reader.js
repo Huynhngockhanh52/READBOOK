@@ -4,6 +4,7 @@
 // Changing chapter keeps the old page (dimmed) until the new one has loaded, then swaps it in; changing mode re-lays
 // the chapter already loaded. Remembers the mode, the chapter list shown/hidden, and the last chapter of each book.
 import { isClass } from "../store.js";
+import { repaint } from "../shell/app.js";
 import { h, icon, mount, storage, toast } from "../utils.js";
 import { READER_LABELS, tapi } from "./api.js";
 import { pairSections } from "./bilingual.js";
@@ -15,6 +16,12 @@ const SIDEBAR = ["M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0
 /** Height of the sticky top bar (taller on phones, where the areas get their own row) plus breathing room. */
 const topGap = () => (document.querySelector(".topbar")?.getBoundingClientRect().bottom ?? 70) + 16;
 let mode = storage.get("readerMode", "vi") === "bi" ? "bi" : "vi";
+let size = Number(storage.get("readerSize", 17)) || 17;          // reading text size (A− / A+), 14–24 px
+const SIZES = [14, 24];
+
+/** The reading mode ("vi" | "bi"), also pressed from the ribbon (Translate › Đọc › Tiếng Việt / Song ngữ). */
+export const readerMode = () => mode;
+export function setReaderMode(v) { mode = v === "bi" ? "bi" : "vi"; storage.set("readerMode", mode); }
 let tocHidden = storage.get("readerToc", "shown") === "hidden";
 
 export function lastChapter(detail) {
@@ -107,7 +114,7 @@ export async function renderReader(el, detail, key, onKey, { refresh = false } =
       h("span", { class: "tr-toc-key", "aria-hidden": "true" }, mark), h("span", { class: "tr-toc-title" }, title));
   }));
   const body = h("div", { class: "tr-read-body" });
-  const root = h("div", { class: `tr-reader${mode === "bi" ? " bilingual" : ""}${tocHidden ? " toc-hidden" : ""}` });
+  const root = h("div", { class: `tr-reader${mode === "bi" ? " bilingual" : ""}${tocHidden ? " toc-hidden" : ""}`, style: `--read-size:${size}px` });
 
   const tocLabel = () => (tocHidden ? "Hiện mục lục chương" : "Ẩn mục lục chương");
   const tocBtn = h("button", { type: "button", class: "btn ghost small tr-toc-btn", "aria-controls": "tr-toc",
@@ -125,8 +132,8 @@ export async function renderReader(el, detail, key, onKey, { refresh = false } =
     MODES.map(([val, label]) => h("button", { type: "button", dataset: { mode: val }, "aria-pressed": String(mode === val),
       onClick: () => {
         if (mode === val) return;
-        mode = val;
-        storage.set("readerMode", mode);
+        setReaderMode(val);
+        repaint();                                       // the ribbon's Tiếng Việt / Song ngữ follow
         modes.dataset.mode = mode;
         for (const b of modes.children) b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
         root.classList.toggle("bilingual", mode === "bi");
@@ -143,8 +150,13 @@ export async function renderReader(el, detail, key, onKey, { refresh = false } =
     } }, dir < 0 ? "‹ Trước" : "Sau ›");
   };
   const src = h("span", { class: `tr-src ${ch?.source || ""}` }, isClass() ? "" : READER_LABELS[ch?.source] || "");   // admin wording
+  const zoom = (d) => h("button", { type: "button", class: "btn small tr-zoom", title: d < 0 ? "Chữ nhỏ hơn" : "Chữ to hơn", onClick: () => {
+    size = Math.max(SIZES[0], Math.min(SIZES[1], size + d));
+    storage.set("readerSize", size);
+    root.style.setProperty("--read-size", `${size}px`);
+  } }, d < 0 ? "A−" : "A+");
   mount(root, nav, h("div", { class: "tr-read-main" },
-    h("div", { class: "tr-read-bar" }, tocBtn, pager(-1), src, modes, pager(1)),
+    h("div", { class: "tr-read-bar" }, tocBtn, src, modes, h("span", { class: "tr-zooms" }, zoom(-1), zoom(1)), pager(-1), pager(1)),
     body,
     h("div", { class: "tr-read-bar bottom" }, pager(-1), pager(1))));
 

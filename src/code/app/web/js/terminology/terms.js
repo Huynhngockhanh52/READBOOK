@@ -1,6 +1,8 @@
 // Tab Thuật ngữ: look up every term (from the Index of the books and from the notebooks). Filters: field, source
 // (Bạn ghi / Index), status, accent-insensitive search. A row opens its detail: where it sits in the Index (parents),
 // its other names ("Tách" one), the books (chapters, pages, "Mở trang"), the links, and "Gộp vào…".
+import { go } from "../shell/app.js";
+import { showStudy } from "./study.js";
 import { h, mount, storage, toast } from "../utils.js";
 import { openPage, termApi } from "./api.js";
 import { STATUS, linkGroups, mentionGroups } from "./status.js";
@@ -65,7 +67,7 @@ function paintList(list, side) {
   mount(list, h("table", { class: "tm-table" },
     h("thead", {}, h("tr", {}, h("th", {}, "Thuật ngữ"), h("th", {}, "Sách"), h("th", {}, "Nguồn"), h("th", {}, "Trạng thái"), h("th", {}, "Nhóm"))),
     h("tbody", {}, rows.map((r) => h("tr", { class: r.key === open ? "on" : "", onClick: () => { open = r.key; paintList(list, side); paintDetail(side, list); } },
-      h("td", {}, h("strong", {}, r.name)), h("td", { class: "num" }, String(r.books)),
+      h("td", {}, h("strong", {}, r.name), r.page ? h("span", { class: "tm-haspage", title: "Có trang học" }, "Trang học") : null), h("td", { class: "num" }, String(r.books)),
       h("td", {}, r.sources.map((s) => h("span", { class: `tm-src ${s}` }, s === "note" ? "Bạn ghi" : "Index"))),
       h("td", {}, r.status ? h("span", { class: `tm-status s-${r.status}` }, STATUS[r.status]) : ""),
       h("td", {}, r.category || ""))))));
@@ -100,6 +102,7 @@ async function paintDetail(side, list) {
   mount(side,
     t.path.length ? h("div", { class: "tm-crumb" }, [...t.path, t.name].join(" › ")) : null,
     h("h2", {}, t.name),
+    t.page ? h("button", { type: "button", class: "btn small primary tm-study", onClick: () => { showStudy(t.key); go("mstudy"); } }, "Mở trang học") : null,
     h("div", { class: "tm-detail-meta" }, h("span", { class: "chip" }, `${groups.length} cuốn`),
       t.category ? h("span", { class: "tm-cat" }, t.category) : null, h("code", { class: "tm-key" }, t.key)),
     t.aliases.length ? h("div", { class: "tm-aliases" }, h("span", { class: "muted" }, "Tên khác: "),

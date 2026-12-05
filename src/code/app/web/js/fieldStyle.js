@@ -36,8 +36,15 @@ const STYLES = {
 };
 const SPARE = ["#e93d82", "#0090ff", "#30a46c", "#f76b15", "#6e56cf"];
 
+let custom = {};          // data/field_style.json, picked in Management › Cây lĩnh vực (wins over the table above)
+
+/** {top field name: {code, color}} from /api/library. */
+export function setFieldStyles(map) { custom = map || {}; }
+
 export function fieldStyle(topField) {
   if (!topField) return STYLES.Uncategorized;
+  const own = custom[topField.name];
+  if (own) return { ...(STYLES[topField.name] || {}), ...own };
   if (STYLES[topField.name]) return STYLES[topField.name];
   let n = 0;
   for (const ch of topField.name) n = (n * 31 + ch.charCodeAt(0)) >>> 0;

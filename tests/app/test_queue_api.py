@@ -141,6 +141,15 @@ def test_term_run_quick_lane(client, settings):
     assert runs.laneOf(termRun(steps="3")) == "ai" and runs.laneOf(termRun(steps="2")) == "quick"
 
 
+def test_term_filter_run_is_an_ai_run_for_named_books(settings):
+    """Bước f (AI lọc thuật ngữ của một cuốn): làn ai, có --model, phải chỉ rõ cuốn."""
+    cmd = runs.commandFor(settings, termRun(steps="f", keys=["A (2026)"], model="claude", options={"scope_name": "Lọc A"}))
+    assert cmd[cmd.index("-s") + 1] == "f" and cmd[cmd.index("--model") + 1] == "claude" and cmd[cmd.index("--books") + 1] == "A (2026)"
+    assert runs.laneOf(termRun(steps="f")) == "ai"
+    with pytest.raises(Exception, match="cuốn"):
+        runs.commandFor(settings, termRun(steps="f", keys=[]))
+
+
 def test_term_run_rejects(client):
     assert client.post("/api/queue", json=termRun(title="X")).status_code == 422
     assert client.post("/api/queue", json=termRun(steps="5")).status_code == 422

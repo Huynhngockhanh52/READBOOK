@@ -2,29 +2,35 @@
 // With {refresh: true} (the person came back to the window, pressed "Tải lại", or a run ended) the book is read again
 // from its folder and only what changed is drawn again, in place: picks, unsaved chapter edits and the reading place
 // stay. A refresh never opens a page the person has left. A class account (Account) only has "Đọc": no tabs.
-import { isClass, state } from "../store.js";
+import { isClass } from "../store.js";
+import { bookHero } from "../parts/bookHero.js";
+import { statChip } from "../shell/hero.js";
+import { ico } from "../shell/icons.js";
 import { ICONS, h, icon, mount, toast } from "../utils.js";
 import { tapi } from "./api.js";
 import { reloadTranslate } from "./index.js";
 import { renderProcess } from "./process.js";
-import { renderQueue } from "../queue.js";
+import { watchQueue } from "../queue.js";
 import { lastChapter, renderReader } from "./reader.js";
 
 function header(detail, view, go) {
-  const lib = state.books.find((b) => b.stem === detail.stem);
-  const tab = (name, label) => h("button", { type: "button", class: "tr-tab", "aria-pressed": String(view.tab === name),
-    onClick: () => go({ ...view, tab: name }) }, label);
-  return h("header", { class: "tr-book-head" },
-    lib?.cover ? h("img", { class: "tr-cover big", src: `/covers/${lib.cover}`, alt: "" }) : null,
-    h("div", {},
-      h("h1", {}, detail.title),
-      isClass() ? h("p", { class: "muted" }, `${detail.year}, ${detail.chapters.length} chương được xem`)
-        : h("p", { class: "muted" }, `${detail.year}, ${detail.kind.toUpperCase()}, ${detail.chapters.length} chương, file ${detail.source}`),
-      isClass() || detail.source_ok ? null : h("p", { class: "tr-warn" }, "Không thấy file sách gốc. Bước 2–4 vẫn chạy được; bước 1 cần sửa source trong book.toml."),
-      h("div", { class: "tr-book-bar" },
-        isClass() ? null : h("div", { class: "tr-tabs", role: "group", "aria-label": "Chế độ" }, tab("read", "Đọc"), tab("process", "Xử lý")),
-        h("button", { type: "button", class: "btn ghost small tr-reload", title: isClass() ? "Tải lại chương" : "Đọc lại thư mục sách (file bạn thêm hay sửa bằng tay)",
-          onClick: () => reloadTranslate(true) }, icon(ICONS.refresh, 14), "Tải lại"))));
+  const n = detail.chapters.length, has = (k) => detail.chapters.filter((c) => c.steps?.[k]).length;
+  const pdf = detail.kind === "pdf";
+  const openSrc = !isClass() && detail.source_ok                  // the book file itself, in a new tab (left of the counts)
+    ? h("a", { class: "ph-chip link tr-open-src", href: tapi.sourceUrl(detail.year, detail.title), target: "_blank", rel: "noopener",
+      title: pdf ? "Mở file PDF gốc ở tab mới" : "Tải file EPUB gốc" }, h("span", { class: "ph-chip-ic" }, ico("book", 16)), h("b", {}, pdf ? "Mở PDF" : "Tải EPUB"))
+    : null;
+  const stats = isClass() ? [statChip(n, "chương được xem", "list"), statChip(detail.chapters.filter((c) => c.reader).length, "chương có bản đọc", "read")]
+    : [openSrc, statChip(n, "chương", "list"), statChip(has("md"), "đã dịch", "lang"), statChip(has("done"), "đã duyệt", "check")].filter(Boolean);
+  const lead = isClass() ? `${detail.year}` : `${detail.year}, ${detail.kind.toUpperCase()}, file ${detail.source}`;
+  return h("div", { class: "tr-book-head" },
+    bookHero({ stem: detail.stem, title: detail.title, lead, stats,
+      back: [isClass() ? "Danh sách sách" : "Sách đang dịch", () => go(null)],
+      tabs: isClass() ? null : [["read", "Đọc"], ["process", "Xử lý"]], tab: view.tab === "process" ? "process" : "read",
+      onTab: (t) => go({ ...view, tab: t }),
+      extra: [h("button", { type: "button", class: "btn ghost small tr-reload", title: isClass() ? "Tải lại chương" : "Đọc lại thư mục sách (file bạn thêm hay sửa bằng tay)",
+        onClick: () => reloadTranslate(true) }, icon(ICONS.refresh, 14), "Tải lại")] }),
+    isClass() || detail.source_ok ? null : h("p", { class: "tr-warn" }, "Không thấy file sách gốc. Bước 2–4 vẫn chạy được; bước 1 cần sửa source trong book.toml."));
 }
 
 /** `view` = {year, title, tab: "read" | "process", key}; `go(view)` changes the view (null = back to the list). */
@@ -63,16 +69,13 @@ export async function renderBook(el, view, go, { refresh = false } = {}) {
   el.dataset.tab = tabName;
   el.detailJson = JSON.stringify(detail);
   const body = h("div", { class: "tr-body enter" });
-  mount(el,
-    h("button", { type: "button", class: "btn ghost small tr-back", onClick: () => go(null) }, isClass() ? "‹ Danh sách sách" : "‹ Sách đang dịch"),
-    header(detail, view, go),
-    body);
+  mount(el, header(detail, view, go), body);
   if (tabName === "process") {
     const queue = h("section", { class: "tr-queue", "aria-label": "Hàng đợi" });
     const proc = h("div", { class: "tr-proc" });
     mount(body, queue, proc);
     const reload = () => renderBook(el, view, go, { refresh: true });
-    renderQueue(queue, reload);
+    watchQueue(queue, reload);
     renderProcess(proc, detail, reload);
   } else {
     renderReader(body, detail, pick, onKey);

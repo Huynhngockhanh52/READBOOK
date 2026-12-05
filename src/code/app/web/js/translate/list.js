@@ -1,14 +1,18 @@
 // Translate, list page: the run queue on top, then one card per book being translated with its 5 progress bars.
 // refreshList() reads data/ again (a book folder made by hand appears) and redraws the cards only when they changed.
 // A class account (Account) sees only the books granted to it: no queue, no new book, no progress bars.
+import { hero } from "../shell/hero.js";
+import { inField, inStage, listTree, stageSelect } from "../parts/listTree.js";
 import { isClass, state } from "../store.js";
 import { ICONS, fold, h, icon, mount, toast } from "../utils.js";
 import { STEP_NAMES, tapi } from "./api.js";
 import { reloadTranslate } from "./index.js";
 import { openNewBook } from "./newBook.js";
-import { renderQueue } from "../queue.js";
+import { watchQueue } from "../queue.js";
 
 let filter = "";
+const tst = { field: null, open: new Set(), stage: "" };
+let stageBox = null;
 let shown = null;              // {el, reload} of the list on the page
 
 /** Read the list again if `el` shows it; quiet on errors (the cards stay as they were). */
@@ -52,7 +56,9 @@ export async function renderList(el, open) {
   const grid = h("div", { class: "tr-grid" });
   const paintGrid = () => {
     const q = fold(filter.trim());
-    const shown = books.filter((b) => !q || fold(`${b.title} ${b.stem || ""}`).includes(q));
+    const shown = books.filter((b) => (!q || fold(`${b.title} ${b.stem || ""}`).includes(q)) && inField(b, tst.field) && inStage("translate", b, tst.stage));
+    if (stageBox) mount(stageBox, stageSelect("translate", tst, books, paintGrid));
+    mount(side, listTree(books, tst, paintGrid));
     mount(grid, shown.length ? shown.map((b) => card(b, open)) :
       h("p", { class: "muted" }, books.length ? "Không có cuốn nào khớp." :
         isClass() ? "Tài khoản này chưa được cấp chương nào để đọc." : "Chưa có cuốn nào. Bấm + Dịch sách mới để bắt đầu."));
@@ -72,18 +78,20 @@ export async function renderList(el, open) {
   };
   shown = { el, reload };
   const search = h("input", { type: "search", class: "tr-filter", placeholder: "Lọc theo tên…", value: filter, "aria-label": "Lọc cuốn dịch" });
+  stageBox = isClass() ? null : h("span", { class: "tr-stage-box" });
   search.addEventListener("input", () => { filter = search.value; paintGrid(); });
   const reader = isClass();
   const queue = reader ? null : h("section", { class: "tr-queue", "aria-label": "Hàng đợi" });
+  const side = h("aside", { class: "pt-card ml-tree" });
   mount(el,
-    h("div", { class: "tr-head" },
-      h("div", {}, h("p", { class: "eyebrow" }, "Translate · Learning"), h("h1", {}, reader ? "Bản dịch để đọc" : "Sách đang dịch")),
-      h("div", { class: "tr-head-actions" }, search,
+    hero({ icon: "lang", title: reader ? "Bản dịch để đọc" : "Bản dịch", lead: reader ? "Các cuốn được giao để đọc. Bấm một cuốn để đọc tiếng Việt hoặc song ngữ."
+      : "Các cuốn đang dịch. Chọn chuyên đề ở cột trái hoặc tìm theo tên; bấm một cuốn để đọc hoặc chạy tiếp." }),
+    h("div", { class: "pt-card lib-bar" }, search, stageBox,
         h("button", { type: "button", class: "btn ghost tr-reload", title: reader ? "Đọc lại danh sách" : "Đọc lại thư mục data/ (sách, file bạn thêm hay sửa bằng tay)",
           onClick: () => reloadTranslate(true) }, icon(ICONS.refresh, 15), "Tải lại"),
-        reader ? null : h("button", { type: "button", class: "btn primary", onClick: () =>
-          openNewBook((d) => open(d.year, d.title, "process"), new Set(books.map((b) => b.stem))) }, "+ Dịch sách mới"))),
-    queue, grid);
-  if (queue) renderQueue(queue, reload);
+        reader ? null : h("button", { type: "button", class: "btn primary", id: "tl-add", onClick: () =>
+          openNewBook((d) => open(d.year, d.title, "process"), new Set(books.map((b) => b.stem))) }, "+ Dịch sách mới")),
+    h("div", { class: "ml" }, side, grid), queue);
+  if (queue) watchQueue(queue, reload);
   await reload();
 }

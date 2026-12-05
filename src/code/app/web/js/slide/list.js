@@ -1,13 +1,17 @@
 // Slide, list page: the shared run queue on top, then one card per book with 3 progress bars — chapters approved
 // (the input of the slides), chapters with a PowerPoint, chapters with a PDF to view on the web.
 // A class account (Account) sees only the books granted to it, without queue or bars.
+import { hero } from "../shell/hero.js";
+import { inField, inStage, listTree, stageSelect } from "../parts/listTree.js";
 import { isClass, state } from "../store.js";
-import { renderQueue } from "../queue.js";
+import { watchQueue } from "../queue.js";
 import { fold, h, mount, toast } from "../utils.js";
 import { sapi } from "./api.js";
 
 const BARS = [["done", "Duyệt"], ["pptx", "PPTX"], ["pdf", "PDF"]];
 let filter = "";
+const sst = { field: null, open: new Set(), stage: "" };
+let stageBox = null;
 
 function bar(name, label, n, total) {
   const pct = total ? Math.round((100 * n) / total) : 0;
@@ -46,7 +50,9 @@ export async function renderList(el, open) {
   const grid = h("div", { class: "tr-grid" });
   const paintGrid = () => {
     const q = fold(filter.trim());
-    const shown = books.filter((b) => !q || fold(`${b.title} ${b.stem || ""}`).includes(q));
+    const shown = books.filter((b) => (!q || fold(`${b.title} ${b.stem || ""}`).includes(q)) && inField(b, sst.field) && inStage("slide", b, sst.stage));
+    if (stageBox) mount(stageBox, stageSelect("slide", sst, books, paintGrid));
+    mount(side, listTree(books, sst, paintGrid));
     mount(grid, shown.length ? shown.map((b) => card(b, open)) :
       h("p", { class: "muted" }, books.length ? "Không có cuốn nào khớp." :
         isClass() ? "Tài khoản này chưa được cấp chương nào để xem slide." : "Chưa có cuốn nào. Thêm sách và dịch ở trang Translate trước."));
@@ -56,16 +62,16 @@ export async function renderList(el, open) {
     paintGrid();
   };
   const search = h("input", { type: "search", class: "tr-filter", placeholder: "Lọc theo tên…", value: filter, "aria-label": "Lọc sách" });
+  stageBox = isClass() ? null : h("span", { class: "tr-stage-box" });
   search.addEventListener("input", () => { filter = search.value; paintGrid(); });
   const queue = isClass() ? null : h("section", { class: "tr-queue", "aria-label": "Hàng đợi" });
   const lead = isClass() ? "Slide bài giảng của các chương được giao. Bấm một cuốn để xem slide và lời giảng."
     : "Slide được tạo từ các chương đã duyệt ở Translate. Xem PDF ở đây, tải PPTX về để trình chiếu.";
+  const side = h("aside", { class: "pt-card ml-tree" });
   mount(el,
-    h("div", { class: "tr-head" },
-      h("div", {}, h("p", { class: "eyebrow" }, "Slide · Lecture"), h("h1", {}, "Slide bài giảng"),
-        h("p", { class: "muted sl-lead" }, lead)),
-      h("div", { class: "tr-head-actions" }, search)),
-    queue, grid);
-  if (queue) renderQueue(queue, reload);
+    hero({ icon: "slide", title: "Slide bài giảng", lead: `${lead} Chọn chuyên đề ở cột trái hoặc tìm theo tên.` }),
+    h("div", { class: "pt-card lib-bar" }, search, stageBox),
+    h("div", { class: "ml" }, side, grid), queue);
+  if (queue) watchQueue(queue, reload);
   await reload();
 }

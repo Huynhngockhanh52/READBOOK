@@ -25,13 +25,14 @@ SKIP = re.compile(r"^(cover|title( page)?|half title|copyright|dedication|epigra
 
 def readToc(path: Path) -> tuple[list[list], int | None]:
     """([[level, title, page], ...], page count) of one file; empty list when it has no outline."""
-    doc = fitz.open(path)
+    with fitz.open(path) as doc:                      # closed at once: Windows locks an open file
+        outline, count = doc.get_toc(simple=True), doc.page_count
     items = []
-    for lvl, title, page in doc.get_toc(simple=True):
+    for lvl, title, page in outline:
         text = re.sub(r"\s+", " ", title or "").strip()
         if lvl <= MAX_LEVEL and text and not SKIP.match(text):
             items.append([lvl, text[:160], page if page and page > 0 else None])
-    return items[:MAX_ITEMS], doc.page_count
+    return items[:MAX_ITEMS], count
 
 
 def fillToc(con: sqlite3.Connection, settings: Settings, log: Callable[[str], None] = lambda _: None) -> int:

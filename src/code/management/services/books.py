@@ -1,6 +1,7 @@
 """Use cases on a single book: reading it, editing it in the app, opening its file."""
 from __future__ import annotations
 
+import json
 import sqlite3
 from dataclasses import dataclass
 
@@ -11,6 +12,10 @@ from management.repositories import books as books_repo
 from management.repositories import fields as fields_repo
 from management.services import summary
 from app.services.opener import open_with_default_app
+
+
+PUBS = ("pub", "draft", "paper")
+PUB_INFO = ("source", "upto", "date", "note")
 
 
 @dataclass
@@ -24,6 +29,8 @@ class BookChanges:
     level: str | None = None
     marks: list[str] | None = None       # the admin's own marks: not 'content', no change to meta_by
     source: str | None = None            # the label: 'claude' (LLM, may rewrite) | 'duyet' (checked) | 'ban' (by hand)
+    pub: str | None = None               # publication: pub | draft | paper (admin data, not content)
+    pub_info: dict | None = None         # details of a draft: {source, upto, date, note}
 
 
 def get_book(con: sqlite3.Connection, book_id: int) -> dict:
@@ -46,6 +53,15 @@ def update_book(con: sqlite3.Connection, settings: Settings, book_id: int, chang
         bad = [m for m in changes.marks if m not in MARKS]
         if bad:
             raise InvalidInput(f"Đánh dấu không hợp lệ: {', '.join(bad)}")
+    if changes.pub is not None:
+        if changes.pub not in PUBS:
+            raise InvalidInput(f"Phát hành không hợp lệ: {changes.pub}")
+        values["pub"] = changes.pub
+    if changes.pub_info is not None:
+        bad = set(changes.pub_info) - set(PUB_INFO)
+        if bad or any(not isinstance(v, str) or len(v) > 200 for v in changes.pub_info.values()):
+            raise InvalidInput(f"Chi tiết phát hành không hợp lệ: {', '.join(sorted(bad)) or 'giá trị'}")
+        values["pub_info"] = json.dumps({k: changes.pub_info.get(k, "") for k in PUB_INFO}, ensure_ascii=False)
     content = (changes.summary, changes.learn, changes.field_ids, changes.tags, changes.level)
     content_edited = any(v is not None for v in content)
     if changes.level is not None:

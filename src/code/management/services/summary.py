@@ -195,14 +195,15 @@ def introText(path: Path, limit: int = 2600) -> str:
         doc = fitz.open(path)
     except Exception:
         return ""
-    first = ""
-    for i in range(min(40, doc.page_count)):
-        text = doc[i].get_text()
-        if len(first) < limit and i > 0:
-            first += " " + text
-        hit = INTRO_KEYS.search(text)
-        if hit and i > 2 and len(text) > 800:
-            return re.sub(r"\s+", " ", text[hit.start():])[:limit]
+    with doc:                                         # closed at once: Windows locks an open file
+        first = ""
+        for i in range(min(40, doc.page_count)):
+            text = doc[i].get_text()
+            if len(first) < limit and i > 0:
+                first += " " + text
+            hit = INTRO_KEYS.search(text)
+            if hit and i > 2 and len(text) > 800:
+                return re.sub(r"\s+", " ", text[hit.start():])[:limit]
     return re.sub(r"\s+", " ", first).strip()[:limit]
 
 

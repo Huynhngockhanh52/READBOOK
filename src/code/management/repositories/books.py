@@ -6,7 +6,7 @@ import sqlite3
 from collections import defaultdict
 from typing import Any
 
-EDITABLE_COLUMNS = {"status", "note", "summary", "learn", "meta_by", "cover", "origin", "toc", "level", "meta_hash", "reviewed"}
+EDITABLE_COLUMNS = {"status", "note", "summary", "learn", "meta_by", "cover", "origin", "toc", "level", "meta_hash", "reviewed", "pub", "pub_info"}
 
 
 # ---------- books ----------
@@ -129,6 +129,8 @@ def _assemble(con: sqlite3.Connection, books: list[sqlite3.Row], with_toc: bool 
         "field_ids": fields[b["id"]],
         "tags": tags[b["id"]],
         "marks": flags[b["id"]],
+        "pub": b["pub"] if "pub" in b.keys() else None,
+        "pub_info": json.loads(b["pub_info"]) if "pub_info" in b.keys() and b["pub_info"] else None,
     } for b in books]
 
 

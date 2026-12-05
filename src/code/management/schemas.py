@@ -42,6 +42,9 @@ class BookOut(BaseModel):
     tags: list[str]
     marks: list[str] | None = []    # None for viewers (the admin's own marks)
     reviewed: bool = False          # the admin checked the information and it is fine ("Đã duyệt")
+    toc_approved: bool = False      # toc comes from the approved data/management/toc/<stem>.md (Mục lục duyệt được)
+    pub: Literal["pub", "draft", "paper"] | None = None   # Phát hành (migrate_011)
+    pub_info: dict[str, str] | None = None
 
 
 class FieldOut(BaseModel):
@@ -87,6 +90,7 @@ class LibraryOut(BaseModel):
     custom_paths: list[CustomPathOut] = []  # learning paths built by hand in the path workspace
     branch_layout: list[dict] = []          # {field_id, book_id, step, sort}: branches arranged by hand
     branch_columns: dict[int, dict[str, int]] = {}   # branch -> {level: columns of its lane}
+    field_style: dict[str, dict[str, str]] = {}      # top field name -> {code, color} chosen in Cây lĩnh vực
     max_fields_per_book: int = MAX_FIELDS_PER_BOOK
 
 
@@ -100,6 +104,8 @@ class BookUpdate(BaseModel):
     level: Level | Literal[""] | None = None
     marks: list[Literal["yeu_thich", "chu_y", "quan_trong", "xem_them", "chua_day_du"]] | None = Field(None, max_length=5)
     source: Literal["claude", "duyet", "ban"] | None = None       # change the label (Nguồn) of the book's information
+    pub: Literal["pub", "draft", "paper"] | None = None
+    pub_info: dict[str, str] | None = None
 
 
 class OpenRequest(BaseModel):

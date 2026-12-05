@@ -132,10 +132,14 @@ def swapFields(text: str, new_paths: list[str]) -> str:
     return "\n".join(lines[:start] + body + lines[end:]) + ("\n" if text.endswith("\n") else "")
 
 
-def backupAll(con: sqlite3.Connection, settings: Settings) -> Path:
-    """Database (SQLite backup API, safe while the app runs), summaries, paths and both taxonomy files."""
-    folder = settings.data_dir / "backup" / f"{datetime.now():%Y-%m-%d_%H%M%S}_retaxonomy"
-    folder.mkdir(parents=True, exist_ok=True)
+def backupAll(con: sqlite3.Connection, settings: Settings, tag: str = "retaxonomy") -> Path:
+    """Database (SQLite backup API, safe while the app runs), summaries, paths, both taxonomy files and the field styles."""
+    base = settings.data_dir / "backup" / f"{datetime.now():%Y-%m-%d_%H%M%S}_{tag}"
+    folder, n = base, 1
+    while folder.exists():                          # two backups in the same second
+        n += 1
+        folder = base.with_name(f"{base.name}_{n}")
+    folder.mkdir(parents=True)
     target = sqlite3.connect(folder / settings.db_path.name)
     try:
         con.backup(target)
@@ -144,7 +148,7 @@ def backupAll(con: sqlite3.Connection, settings: Settings) -> Path:
     for name in ("summaries", "paths"):
         if (settings.data_dir / name).is_dir():
             shutil.copytree(settings.data_dir / name, folder / name)
-    for name in ("taxonomy.txt", MAP_FILE):
+    for name in ("taxonomy.txt", MAP_FILE, "field_style.json"):
         if (settings.data_dir / name).exists():
             shutil.copy2(settings.data_dir / name, folder / name)
     return folder

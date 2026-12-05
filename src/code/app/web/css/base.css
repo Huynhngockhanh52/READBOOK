@@ -1,0 +1,17 @@
+/* Tokens of the shell (guide/app/step/19_app_ui.md): module colours, page gutters. The rest of the palette is in app.css. */
+:root {
+  --m-library: #1d6a86; --m-admin: #dc3e42; --m-translate: #8e4ec6; --m-slide: #d9622b; --m-pipeline: #3e63dd; --m-terms: #12a594; --m-account: #64748b;
+  --side: max(16px, calc(100vw / 12));
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --gray: #c4ccd5;
+  --lv-co_ban: #30a46c; --lv-trung_cap: #3e63dd; --lv-nang_cao: #e5484d;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --m-library: #6cbad6; --m-admin: #ff6b6e; --m-translate: #b88ae6; --m-slide: #f08a5d; --m-pipeline: #7b97f0; --m-terms: #3fd0b8; --m-account: #9aa8ba;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --gray: #3a4656;
+  }
+}
+:root[data-theme="dark"] {
+  --m-library: #6cbad6; --m-admin: #ff6b6e; --m-translate: #b88ae6; --m-slide: #f08a5d; --m-pipeline: #7b97f0; --m-terms: #3fd0b8; --m-account: #9aa8ba;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --gray: #3a4656;
+}

@@ -172,6 +172,26 @@ def printPlan(plan: dict, applied: bool) -> None:
         print("\nĐây là bản xem trước, chưa sửa gì. Chạy lại với --apply để làm thật (có sao lưu trước).")
 
 
+def cmd_rename_book(args) -> None:
+    from management.repositories import books as books_repo
+    from management.services import rename
+
+    settings = load_settings()
+    with connect(settings.db_path) as con:
+        row = books_repo.find_by_stem(con, args.book) or (books_repo.get(con, int(args.book)) if args.book.isdigit() else None)
+        if row is None:
+            sys.exit(f"Không có cuốn: {args.book}")
+        try:
+            rep = rename.renameBook(con, settings, row["id"], args.new)
+        except (InvalidInput, OSError) as err:
+            sys.exit(f"Chưa đổi được: {err}")
+    print(f"Đã đổi “{row['stem']}” → “{args.new}”: {rep['files']} file sách, {rep['texts']} file chữ, {rep['terms']} trang học.")
+    for problem in rep["problems"]:
+        print(f"  ! {problem}")
+    if rep["translate_folder"]:
+        print(f"  Thư mục dịch {rep['translate_folder']} giữ tên cũ (bạn tự đổi nếu muốn).")
+
+
 def cmd_export(args) -> None:
     settings = load_settings()
     with connect(settings.db_path) as con:
@@ -211,6 +231,9 @@ def main(argv: list[str] | None = None) -> None:
     imp.add_argument("--force", action="store_true", help="ghi đè cả những cuốn bạn đã sửa trong app")
     rtx = sub.add_parser("retaxonomy", help="chuyển mọi cuốn sang cây lĩnh vực mới (xem trước nếu thiếu --apply)")
     rtx.add_argument("--apply", action="store_true", help="làm thật: sao lưu rồi chuyển")
+    ren = sub.add_parser("rename-book", help="đổi tên một cuốn: file trong BOOKS, database, tóm tắt, mục lục, lộ trình, Terminology")
+    ren.add_argument("book", help="tên file bỏ đuôi (stem) hoặc id")
+    ren.add_argument("new", help='tên mới, ví dụ "Claude Code for Non-Programmers (2026)"')
     exp = sub.add_parser("export-meta", help="xuất toàn bộ dữ liệu ra JSON")
     exp.add_argument("file")
     args = parser.parse_args(argv)
@@ -218,7 +241,7 @@ def main(argv: list[str] | None = None) -> None:
         args = parser.parse_args(["serve"])
     handlers = {"serve": cmd_serve, "sync": cmd_sync, "summarize": cmd_summarize, "paths": cmd_paths,
                 "ingest": cmd_ingest, "set-admin": cmd_set_admin, "retaxonomy": cmd_retaxonomy,
-                "import-meta": cmd_import, "export-meta": cmd_export}
+                "import-meta": cmd_import, "export-meta": cmd_export, "rename-book": cmd_rename_book}
     handlers[args.command](args)
 
 

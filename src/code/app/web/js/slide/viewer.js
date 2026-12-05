@@ -84,7 +84,7 @@ export async function renderViewer(el, detail, key, onKey, toProcess) {
 
   const ch = detail.chapters.find((c) => c.key === key);
   const at = chapters.findIndex((c) => c.key === key);
-  const nav = h("nav", { class: "tr-toc sl-toc", id: "sl-toc", "aria-label": "Chương" }, detail.chapters.map((c) => {
+  const nav = h("nav", { class: "tr-toc sl-toc", id: "sv-toc", "aria-label": "Chương" }, detail.chapters.map((c) => {
     const { mark, title } = tocEntry(c);
     const note = !c.steps.pptx ? "Chưa có slide" : !c.steps.pdf ? "Có PPTX, chưa có PDF" : c.title || c.key;
     return h("button", { type: "button", class: `tr-toc-item${c.key === key ? " on" : ""}${c.steps.pptx && !c.steps.pdf ? " sl-nopdf" : ""}`,
@@ -95,7 +95,7 @@ export async function renderViewer(el, detail, key, onKey, toProcess) {
   const root = h("div", { class: `sl-viewer${tocHidden ? " toc-hidden" : ""}` });
 
   const tocLabel = () => (tocHidden ? "Hiện danh sách chương" : "Ẩn danh sách chương");
-  const tocBtn = h("button", { type: "button", class: "btn ghost small tr-toc-btn", "aria-controls": "sl-toc",
+  const tocBtn = h("button", { type: "button", class: "btn ghost small tr-toc-btn", "aria-controls": "sv-toc",
     "aria-expanded": String(!tocHidden), "aria-label": tocLabel(), title: tocLabel() }, icon(SIDEBAR));
   tocBtn.addEventListener("click", () => {
     tocHidden = !tocHidden;
@@ -133,7 +133,7 @@ export async function renderViewer(el, detail, key, onKey, toProcess) {
     hasPdf ? `PDF ${when(ch.updated)}` : "chưa có PDF"].filter(Boolean).join(" · ");
   const canPptx = !reader || state.user?.pptx;
   const fileName = `${detail.title}_${key}`;
-  const downloads = h("div", { class: "sl-files" },
+  const downloads = h("div", { class: "sl-files", id: "sv-files" },
     canPptx ? h("a", { class: "btn small primary", href: sapi.pptxUrl(detail.year, detail.title, key), download: `${fileName}.pptx`,
       title: "Tải file PowerPoint để trình chiếu" }, "Tải PPTX") : null,
     hasPdf ? h("a", { class: "btn small", href: pdfUrl, download: `${fileName}.pdf` }, "Tải PDF") : null,

@@ -2,7 +2,6 @@
    app.css, so light and dark themes follow. */
 
 /* ---------- list ---------- */
-.sl-lead { margin: 6px 0 0; max-width: 62ch; font-size: 14px; }
 .tr-bar-fill.sl-bar-done { background: #2e9d6a; }
 .tr-bar-fill.sl-bar-pptx { background: #d97706; }
 .tr-bar-fill.sl-bar-pdf { background: var(--brand); }

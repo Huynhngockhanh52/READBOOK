@@ -8,7 +8,7 @@ from urllib.parse import urlparse
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
-from fastapi.staticfiles import StaticFiles
+from app.api.pages import AppFiles
 
 from account import api as account_api
 from app.config import ROOT_DIR, Settings, load_settings
@@ -23,6 +23,9 @@ from management import api as management_api
 from management import tools
 from slide import api as slide_api
 from terminology import api as term_api
+from terminology import api_study as term_study_api
+from management import api_fields as fields_api
+from management import api_toc as toc_api
 from translate import api as translate_api
 from translate.service import Missing
 from utils.config import ConfigError
@@ -74,5 +77,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(queue_api.router)
     app.include_router(account_api.router)
     app.include_router(term_api.router)
-    app.mount("/", StaticFiles(directory=settings.web_dir, html=True), name="web")
+    app.include_router(term_study_api.router)
+    app.include_router(toc_api.router)
+    app.include_router(fields_api.router)
+    app.mount("/", AppFiles(directory=settings.web_dir, html=True), name="web")
     return app

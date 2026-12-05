@@ -2,6 +2,7 @@
 // and the chapters × steps table — one row tells how far a chapter is. Slides start from the approved DOCX
 // (trans/done/); a chapter not approved yet uses its DOCX in trans/docx/ (tagged, never ticked by itself); a chapter
 // with neither cannot be picked and links to Translate.
+import { showArea } from "../shell/app.js";
 import { setState } from "../store.js";
 import { addRun } from "../queue.js";
 import { MODELS } from "../translate/api.js";
@@ -54,7 +55,7 @@ export function renderProcess(el, detail, reload, openView) {
       h("td", { class: "tr-cact" },
         c.steps.done ? null : h("button", { type: "button", class: "btn ghost small",
           title: ok ? "Mở cuốn này ở Translate, thẻ Xử lý, để duyệt chương" : "Mở cuốn này ở Translate, thẻ Xử lý, để dịch và tạo DOCX",
-          onClick: () => { openTranslateBook(detail.year, detail.title, "process"); setState({ area: "translate" }); } },
+          onClick: () => { openTranslateBook(detail.year, detail.title, "process"); showArea("translate", "proc"); } },
           ok ? "Duyệt ở Translate" : "Dịch ở Translate"),
         c.steps.pptx ? h("button", { type: "button", class: "btn ghost small", onClick: () => openView(c.key) }, "Xem") : null,
         c.steps.section ? h("button", { type: "button", class: "btn ghost small", title: "Mở slide/section/<chương>.md bằng app mặc định (sửa nội dung slide)",
@@ -92,7 +93,7 @@ export function renderProcess(el, detail, reload, openView) {
     };
     const redo = h("input", { type: "checkbox", checked: form.overwrite });
     redo.addEventListener("change", () => { form.overwrite = redo.checked; });
-    return h("div", { class: "tr-run" },
+    return h("div", { class: "tr-run", id: "sp-run" },
       h("div", { class: "tr-run-row" }, h("strong", {}, "Chạy"), stepBoxes),
       h("div", { class: "tr-run-row" },
         select("model", "Model (bước 2, 3)", MODELS), select("template", "Template", detail.templates),
@@ -142,7 +143,7 @@ export function renderProcess(el, detail, reload, openView) {
       h("button", { type: "button", class: "btn ghost small", onClick: () => { picked.clear(); paintRows(); paintCount(); } }, "Bỏ chọn"),
       h("button", { type: "button", class: "btn ghost small", onClick: () => act(() => sapi.open(detail.year, detail.title, "folder")) }, "Mở thư mục slide"),
       h("button", { type: "button", class: "btn ghost small", onClick: reload }, "Làm mới")),
-    detail.chapters.length ? h("div", { class: "tr-table-wrap" }, h("table", { class: "tr-table sl-table" },
+    detail.chapters.length ? h("div", { class: "tr-table-wrap", id: "sp-table" }, h("table", { class: "tr-table sl-table" },
       h("thead", {}, h("tr", {}, h("th", {}), h("th", {}, "Khoá"), h("th", {}, "Tên chương"),
         STEP_COLS.map(([, n]) => h("th", { class: "tr-mark" }, n)), h("th", {}))),
       tbody)) :

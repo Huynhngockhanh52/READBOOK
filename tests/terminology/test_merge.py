@@ -51,6 +51,22 @@ def test_note_and_index_share_one_term(tmp_path):
     assert rows == [("index", 74, 73), ("index", 75, 74), ("note", 74, None)]
 
 
+def test_chi_so_tay_keeps_only_notebook_terms_with_their_index_pages(tmp_path):
+    """merges.json "chi_so_tay": the list is the notebooks' terms; the Index only adds where they appear (any book)."""
+    p = TermPaths(tmp_path).make()
+    (p.notes / "A.md").write_text("## C\n### LLM\n", encoding="utf-8")
+    index(p, "B", entry("large language models (LLMs)", 20), entry("copyright page", 2), entry("agents", 9, see=["LLMs"]))
+    index(p, "C", entry("LLMs", 41), entry("Index", 300))
+    p.merges.write_text(json.dumps({"chi_so_tay": True}), encoding="utf-8")
+    rep, con = run(p)
+    key = termKey("LLM")
+    assert terms(con) == {key: "LLM"} and rep["terms"] == 1
+    books = sorted(r[0] for r in con.execute("SELECT book FROM mentions WHERE key = ? AND source = 'index'", (key,)))
+    assert books == ["B", "C"]                                              # pages from every book's Index stay
+    assert con.execute("SELECT COUNT(*) FROM links").fetchone()[0] == 0     # no links to terms left out
+    assert readMerges(p)["chi_so_tay"] is True
+
+
 def test_note_key_is_canonical_for_the_group(tmp_path):
     p = TermPaths(tmp_path).make()
     (p.notes / "A.md").write_text("## C\n### LLM\n", encoding="utf-8")
@@ -67,7 +83,7 @@ def test_merges_json_gop_and_khong_gop(tmp_path):
     assert len(terms(con)) == 3                                    # RAG, retrieval-augmented generation, eval(s)
     saveMerge(p, "RAG", "retrieval-augmented generation")
     saveSplit(p, "evals", "eval")
-    assert readMerges(p) == {"gop": {"rag": "retrievalaugmentedgeneration"}, "khong_gop": ["evals|eval"]}
+    assert readMerges(p) == {"gop": {"rag": "retrievalaugmentedgeneration"}, "khong_gop": ["evals|eval"], "chi_so_tay": False}
     _, con = run(p)
     got = terms(con)
     assert termKey("retrieval-augmented generation") in got and termKey("RAG") not in got

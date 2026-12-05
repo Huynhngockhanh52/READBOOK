@@ -7,12 +7,3 @@ export function areasFor(user) {
   if (user?.kind === "class") return ["management", ...(user.learn ? ["translate"] : []), ...(user.lecture ? ["slide"] : [])];
   return ["management"];
 }
-
-/** Where to land after logging in: the function used last time (`saved`) when still allowed; a class account
- * otherwise goes straight to what it is there for (Translate, else Slide). */
-export function startArea(user, saved) {
-  const areas = areasFor(user);
-  if (saved && areas.includes(saved)) return saved;
-  if (user?.kind === "class") return areas.find((a) => a !== "management") || "management";
-  return "management";
-}

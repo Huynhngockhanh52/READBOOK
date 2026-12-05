@@ -60,6 +60,15 @@ def test_everything_needs_login(app_client):
     assert app_client.get("/").status_code == 200           # the login page itself is public
 
 
+def test_viewer_does_not_get_the_admin_publication_note(app_client, con):
+    con.execute("UPDATE books SET pub = 'draft', pub_info = ?", ('{"source": "MEAP", "upto": "", "date": "", "note": "riêng tư"}',))
+    con.commit()
+    app_client.post("/api/auth/register", json={"username": "khach", "password": "khach-pass-1"})
+    data = app_client.get("/api/library").json()
+    assert data["books"] and all(b["pub_info"] is None for b in data["books"])
+    assert app_client.get(f"/api/books/{data['books'][0]['id']}").json()["pub_info"] is None
+
+
 def test_viewer_can_browse_but_not_open_or_edit(app_client):
     res = app_client.post("/api/auth/register", json={"username": "khach", "password": "khach-pass-1"})
     assert res.status_code == 200 and res.json()["role"] == "viewer"

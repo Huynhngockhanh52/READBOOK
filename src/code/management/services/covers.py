@@ -20,12 +20,17 @@ def make_cover(files: list[tuple[str, Path]], dest: Path) -> bool:
     for fmt, path in ordered:
         if fmt == "epub":
             image = _try(lambda: _epub_cover_image(path))
-            if image and _try(lambda: _render_first_page(fitz.open(stream=image), dest)):
+            if image and _try(lambda: _renderFile(fitz.open(stream=image), dest)):
                 return True
     for _, path in ordered:
-        if _try(lambda: _render_first_page(fitz.open(path), dest)):
+        if _try(lambda: _renderFile(fitz.open(path), dest)):
             return True
     return False
+
+
+def _renderFile(doc: fitz.Document, dest: Path) -> bool:
+    with doc:                                         # closed at once: Windows locks an open file
+        return _render_first_page(doc, dest)
 
 
 def _try(fn):

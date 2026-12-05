@@ -2,7 +2,9 @@
 // here) has three switches saved at once (Đọc bản dịch, Xem slide, Tải PPTX), a new password, a lock and delete.
 // Self-registered viewers only browse Management: they can only be deleted. Locking, a new password or deleting logs
 // the class out of every machine at its next request. "Cấp chương" (account/grants.js): which chapters each class sees.
-import { h, mount, storage, toast } from "../utils.js";
+import { showArea } from "../shell/app.js";
+import { hero } from "../shell/hero.js";
+import { h, mount, toast } from "../utils.js";
 import { aapi } from "./api.js";
 import { dropClass, renderGrants } from "./grants.js";
 import { grantText } from "./picks.js";
@@ -53,29 +55,28 @@ function askForm(title, fields, submit, onSubmit) {
   });
 }
 
-const TABS = [["accounts", "Tài khoản"], ["grants", "Cấp chương"]];
-let tab = storage.get("accountTab", "accounts");
+const HEAD = {
+  accounts: ["user", "Tài khoản lớp", "Mỗi lớp một tài khoản. Cấp chương nào thì lớp đó đọc được bản dịch và xem được slide của chương đó, chỉ xem, không sửa hay chạy được gì."],
+  grants: ["key", "Cấp chương", "Chọn lớp rồi tick chương được đọc bản dịch và xem slide; bỏ tick là thu hồi ngay."],
+};
+let pendingFocus = null;                              // a jump from Tài khoản to one class in Cấp chương
 
-export function renderAccount(el) {
+/** `want`: accounts | grants (from the ribbon area acc / grant). */
+export function renderAccount(el, want = "accounts") {
+  const tab = HEAD[want] ? want : "accounts";
+  const [icon, title, lead] = HEAD[tab];
   const body = h("div", { class: "acc-tab-body" });
-  const buttons = TABS.map(([name, label]) => h("button", { type: "button", class: "tr-tab", dataset: { tab: name },
-    onClick: () => showTab(name) }, label));
   const showTab = (name, focusId = null) => {
-    tab = name;
-    storage.set("accountTab", name);
-    for (const b of buttons) b.setAttribute("aria-pressed", String(b.dataset.tab === name));
+    if (name !== tab) { pendingFocus = focusId; showArea("account", name === "grants" ? "grant" : "acc"); return; }
     const pane = h("div");                            // a fresh pane: a tab still loading draws into a detached one
     mount(body, pane);
     if (name === "grants") renderGrants(pane, { focusId });
     else renderAccounts(pane, showTab);
   };
-  mount(el,
-    h("div", { class: "tr-head" },
-      h("div", {}, h("p", { class: "eyebrow" }, "Account"), h("h1", {}, "Tài khoản"),
-        h("p", { class: "muted acc-lead" }, "Mỗi lớp một tài khoản. Cấp chương nào thì lớp đó đọc được bản dịch và xem được slide của chương đó, chỉ xem, không sửa hay chạy được gì."))),
-    h("div", { class: "tr-tabs acc-tabs", role: "group", "aria-label": "Trang Account" }, buttons),
-    body);
-  showTab(TABS.some(([n]) => n === tab) ? tab : "accounts");
+  mount(el, hero({ icon, title, lead }), body);
+  const focusId = pendingFocus;
+  pendingFocus = null;
+  showTab(tab, focusId);
 }
 
 /** Tab "Tài khoản": the table of accounts; `showTab("grants", id)` opens "Cấp chương" on that class. */

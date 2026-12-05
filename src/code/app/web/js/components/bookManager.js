@@ -2,6 +2,9 @@
 // reading status, no summary yet, search) and quick edits on each row (level, reading status, the five marks).
 // "Mở" opens the book window, where everything else (fields, tags, summary) is edited.
 // Every edit is saved at once through PATCH /api/books/{id}; the store then re-renders this table.
+import { PUB_LABELS, pubPill } from "./pubBlock.js";
+import { bulkBar } from "./bulkBar.js";
+import { pubGuess } from "../admin/stats.js";
 import { api } from "../api.js";
 import { fieldStyle } from "../fieldStyle.js";
 import { MARK_KEYS, MARKS, markIcon } from "../marks.js";
@@ -9,7 +12,12 @@ import { LEVEL_LABELS, replaceBook, setState, SOURCE_LABELS, sourceOf, state, ST
 import { fold, h, keepFocus, mount, placeholderColour, toast } from "../utils.js";
 
 const PAGE = 50;
-const bm = { q: "", level: "all", status: "all", edited: "all", mark: "all", noSummary: false, show: PAGE };
+const bm = { q: "", level: "all", status: "all", edited: "all", pub: "all", mark: "all", noSummary: false, show: PAGE, field: null, tag: null };
+const picked = new Set();               // ticked books (the bulk bar acts on them)
+
+/** The chuyên đề tree and the tag chips of admin/books.js set these. */
+export const bookFilter = () => ({ field: bm.field, tag: bm.tag });
+export function setBookFilter(patch) { Object.assign(bm, patch, { show: PAGE }); }
 let box = null;
 
 export function renderBookManager(container) {
@@ -26,9 +34,11 @@ const marksOf = (b) => b.marks || [];
 function filtered() {
   const q = fold(bm.q.trim());
   return state.books.filter((b) => (!q || b.haystack.includes(q))
+    && (bm.field == null || b.fieldSet.has(bm.field)) && (!bm.tag || b.tags.includes(bm.tag))
     && (bm.level === "all" || (bm.level === "none" ? !b.level : b.level === bm.level))
     && (bm.status === "all" || b.status === bm.status)
     && (bm.edited === "all" || sourceOf(b) === bm.edited)
+    && (bm.pub === "all" || pubGuess(b) === bm.pub)
     && (bm.mark === "all" || (bm.mark === "none" ? !marksOf(b).length : marksOf(b).includes(bm.mark)))
     && (!bm.noSummary || !b.summary))
     .sort((a, b) => a.title.localeCompare(b.title));
@@ -48,6 +58,8 @@ function view() {
       select("bm-status", "Trạng thái đọc", bm.status, set("status"), [["all", "Mọi trạng thái"], ...Object.entries(STATUS_LABELS)]),
       select("bm-edited", "Nguồn thông tin", bm.edited, set("edited"), [["all", "Mọi nguồn"],
         ...Object.entries(SOURCE_LABELS).map(([k, label]) => [k, `${label} (${count((b) => sourceOf(b) === k)})`])]),
+      select("bm-pub", "Phát hành", bm.pub, set("pub"), [["all", "Mọi phát hành"],
+        ...Object.entries(PUB_LABELS).map(([k, label]) => [k, `${label} (${count((b) => pubGuess(b) === k)})`])]),
       h("label", { class: "bm-check" },
         h("input", { type: "checkbox", checked: bm.noSummary, "data-key": "bm-nosum", onChange: (e) => set("noSummary")(e.target.checked) }),
         `Chưa có tóm tắt (${count((b) => !b.summary)})`)),
@@ -63,12 +75,21 @@ function results(list) {
   return [
     h("p", { class: "bm-count" }, `${list.length} cuốn`, list.length > bm.show ? `, đang hiện ${bm.show} cuốn đầu` : ""),
     list.length ? h("div", { class: "bm-wrap" }, h("table", { class: "bm-table" },
-      h("thead", {}, h("tr", {}, ["Sách", "Cấp độ", "Trạng thái", "Đánh dấu", "Nguồn", ""].map((t) => h("th", { scope: "col" }, t)))),
+      h("thead", {}, h("tr", {}, h("th", { class: "bm-tick" }, tickAll(list.slice(0, bm.show))),
+        ["Sách", "Cấp độ", "Trạng thái", "Đánh dấu", "Phát hành · Nguồn"].map((t) => h("th", { scope: "col" }, t)))),
       h("tbody", {}, list.slice(0, bm.show).map(row))))
       : h("p", { class: "adm-hint" }, "Không có cuốn nào khớp bộ lọc."),
     list.length > bm.show ? h("button", { type: "button", class: "btn bm-more", onClick: () => { bm.show += PAGE; repaintResults(); } },
       `Xem thêm ${Math.min(PAGE, list.length - bm.show)} cuốn`) : null,
+    bulkBar(picked, repaint),
   ];
+}
+
+/** The header box: tick or untick every book shown. */
+function tickAll(shown) {
+  const all = shown.length > 0 && shown.every((b) => picked.has(b.id));
+  return h("input", { type: "checkbox", checked: all, "aria-label": "Chọn mọi cuốn đang hiện", "data-key": "bm-tick-all",
+    onChange: () => { shown.forEach((b) => (all ? picked.delete(b.id) : picked.add(b.id))); repaintResults(); } });
 }
 
 /** Only the count and the table: used while typing in the search box, so the box keeps focus and caret. */
@@ -117,7 +138,9 @@ function row(b) {
   const path = b.trail.slice(1).map((f) => f.name).join(" › ");
   const source = sourceOf(b);
   const open = () => setState({ openBookId: b.id });
-  return h("tr", { "data-key": `bm-${b.id}` },
+  return h("tr", { "data-key": `bm-${b.id}`, class: picked.has(b.id) ? "on" : "" },
+    h("td", { class: "bm-tick" }, h("input", { type: "checkbox", checked: picked.has(b.id), "aria-label": `Chọn ${b.title}`, "data-key": `bm-tick-${b.id}`,
+      onChange: (e) => { if (e.target.checked) picked.add(b.id); else picked.delete(b.id); repaintResults(); } })),
     h("td", { class: "bm-book" }, h("div", { class: "bm-book-in" },
       h("span", { class: "bm-cover", style: `--accent:${style.color}` }, b.cover
         ? h("img", { src: `/covers/${b.cover}`, alt: "", loading: "lazy" })
@@ -140,6 +163,5 @@ function row(b) {
         style: `--mk:${MARKS[k].color}`, title: `${MARKS[k].label}${on ? " (bấm để bỏ)" : ""}`, "aria-label": `${MARKS[k].label}: ${b.title}`,
         onClick: () => save(b, { marks: next }) }, markIcon(k, 15));
     })),
-    h("td", {}, sourceSelect(b, source)),
-    h("td", {}, h("button", { type: "button", class: "btn ghost small", onClick: open }, "Mở")));
+    h("td", {}, h("div", { class: "bm-pubsrc" }, pubPill(b), sourceSelect(b, source))));     // the title opens the book
 }

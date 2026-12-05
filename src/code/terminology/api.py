@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from dataclasses import asdict
 from pathlib import Path
 
@@ -19,13 +20,16 @@ from pydantic import BaseModel, Field
 from app.api.deps import get_settings, needAdmin
 from app.config import Settings
 from app.errors import InvalidInput, NotFound
+from management.services import tocedit
+from terminology.aifilter import readProposal
 from terminology.changelog import fold, logChange, readLog
 from terminology.db import openDb
 from terminology.extract import chapterOf, pageMap
-from terminology.keys import normKey
+from terminology.keys import aliasForms, normKey
 from terminology.merge import mergeAll, saveMerge, saveSplit
 from terminology.notes import dropEntry, fillKeys, makeSkeleton, normStatus, parseNotes, setEntry
 from terminology.paths import TermPaths, readText, writeAtomic
+from terminology.termfile import SECTIONS, parseTerm
 from terminology.scope import bookFile, booksOf, fieldTree
 from terminology.sync import sha1, syncNotes
 
@@ -34,6 +38,7 @@ EDITABLE = ("page", "category", "status", "definition")
 STATUS_ORDER = {"NON": 0, "CHUA": 1, "HIEU": 2}
 STALE = "File vừa được sửa ở nơi khác, tải lại"
 GONE = "File sổ tay không còn (đã xoá hay đổi tên?), tải lại"
+FILTER_CHAPTER = "AI đề xuất"                       # the chapter that takes the terms accepted from an AI filter
 INDEX_CACHE: dict[str, tuple] = {}        # index JSON path -> (mtime, how, entries)
 BACK_MATTER = {"index", "bibliography", "references", "about the author", "about the authors", "colophon"}
 
@@ -72,12 +77,15 @@ def ensureNotes(settings: Settings, p: TermPaths, stem: str) -> Path:
     f = p.notes / f"{stem}.md"
     if not f.is_file():
         chapters: list[str] = []
-        src = bookFile(settings.sources_dir, book["files"])
+        approved = tocedit.approvedItems(settings, stem)          # Mục lục đã duyệt wins over the PDF bookmarks
+        src = None if approved is not None else bookFile(settings.sources_dir, book["files"])
+        if approved is not None:
+            chapters = tocedit.chapters(approved)
         if src is not None:
             with pymupdf.open(src) as doc:
                 chapters = [t for _, t in chapterOf(doc.get_toc()) if t.strip().lower() not in BACK_MATTER]
         writeAtomic(f, makeSkeleton(stem, chapters))
-        logChange(p, "notes", stem, "TẠO SỔ", f"{len(chapters)} chương từ mục lục")
+        logChange(p, "notes", stem, "TẠO SỔ", f"{len(chapters)} chương từ {"mục lục đã duyệt" if approved is not None else "mục lục"}")
     return f
 
 
@@ -192,6 +200,53 @@ def deleteNote(stem: str, name: str, hash: str, settings: Settings = Depends(get
     return notePayload(p, f, syncOnly(p, stem))
 
 
+class AcceptIn(BaseModel):
+    names: list[str] = Field(..., max_length=300)
+    chapter: str = Field(FILTER_CHAPTER, min_length=1, max_length=200)
+
+
+@router.get("/filter/{stem}")
+def getFilter(stem: str, settings: Settings = Depends(get_settings)):
+    """Đề xuất của AI lọc thuật ngữ (bước f) cho cuốn `stem`, mỗi mục kèm in_notes (đã có trong sổ tay chưa)."""
+    p = pathsOf(settings)
+    libraryBook(settings, stem)
+    prop = readProposal(p, stem) or {"book": stem, "terms": [], "at": None}
+    f = p.notes / f"{stem}.md"
+    have = knownForms(parseNotes(readText(f)).entries) if f.is_file() else set()
+    for t in prop["terms"]:
+        t["in_notes"] = bool(set(aliasForms(t["name"])) & have)
+    return prop
+
+
+def knownForms(entries) -> set[str]:
+    """Every form of the notebook's names ("MCP (Model Context Protocol)" also stands for "Model Context Protocol (MCP)")."""
+    return {f for e in entries for f in aliasForms(e.name)}
+
+
+@router.post("/filter/{stem}/accept")
+def acceptFilter(stem: str, body: AcceptIn, settings: Settings = Depends(get_settings)):
+    """Ghi các mục đề xuất được chọn vào sổ tay của cuốn (chương "AI đề xuất"; trang, nhóm như AI đề xuất); mục đã có thì
+    bỏ qua. Trả lại sổ tay như GET /notes, thêm `added`."""
+    p = pathsOf(settings)
+    f = ensureNotes(settings, p, stem)
+    want = {normKey(n) for n in body.names}
+    text = readText(f)
+    have = knownForms(parseNotes(text).entries)
+    added = []
+    for t in (readProposal(p, stem) or {}).get("terms", []):
+        forms = set(aliasForms(t["name"]))
+        if normKey(t["name"]) in want and not forms & have:
+            fields = {name: str(v) for name, v in (("page", t.get("page")), ("category", t.get("category"))) if v}
+            text = setEntry(text, body.chapter.strip(), t["name"], fields)
+            have |= forms
+            added.append(t["name"])
+    if added:
+        text, _ = fillKeys(text)
+        writeAtomic(f, text)
+        logChange(p, "notes", stem, body.chapter.strip(), f"{len(added)} mục: {', '.join(added)[:500]}", "THÊM MỤC (từ đề xuất AI lọc)")
+    return {**notePayload(p, f, syncOnly(p, stem)), "added": added}
+
+
 def scopeStems(settings: Settings, field: int | None) -> list[str] | None:
     return None if field is None else [b["stem"] for b in booksOf(settings.db_path, field)]
 
@@ -219,6 +274,7 @@ def termList(field: int | None = None, q: str = "", source: str = "", status: st
     finally:
         con.close()
     levels = {0: "NON", 1: "CHUA", 2: "HIEU"}
+    pages = pageKeys(p)
     want_q, want_k = fold(q.strip()), normKey(q.strip())
     out = []
     for r in rows:
@@ -233,7 +289,7 @@ def termList(field: int | None = None, q: str = "", source: str = "", status: st
         if want_q and want_q not in fold(r["name"]) and not any(want_k in a for a in aliases.get(r["key"], [])):
             continue
         out.append({"key": r["key"], "name": r["name"], "category": r["category"], "books": r["books"], "sources": srcs,
-                    "status": st})
+                    "status": st, "page": r["key"] in pages})
     out.sort(key=lambda t: (-t["books"], fold(t["name"])))
     return out[:max(1, min(limit, 5000))]
 
@@ -269,7 +325,40 @@ def termItem(key: str, settings: Settings = Depends(get_settings)):
     finally:
         con.close()
     return {"key": key, "name": t["name"], "category": t["category"], "aliases": aliases, "mentions": mentions,
-            "links": links, "path": path}
+            "links": links, "path": path, "page": key in pageKeys(p)}
+
+
+KEY_RE = re.compile(r"^[0-9a-f]{10}$")
+
+
+def pageKeys(p: TermPaths) -> set[str]:
+    """Keys that have a study page (terms/<key>.md, written by step 4)."""
+    return {f.stem for f in p.terms.glob("*.md")} if p.terms.is_dir() else set()
+
+
+@router.get("/pages")
+def termPages(settings: Settings = Depends(get_settings)):
+    """Every study page: key, name, category, scope (from the front matter of terms/<key>.md)."""
+    p = pathsOf(settings)
+    out = []
+    for f in sorted(p.terms.glob("*.md")) if p.terms.is_dir() else []:
+        meta, _ = parseTerm(readText(f))
+        out.append({"key": f.stem, "name": meta.get("name", f.stem), "category": meta.get("category", ""), "scope": meta.get("scope", ""),
+                    "learn": meta.get("learn", "")})
+    return sorted(out, key=lambda r: fold(r["name"]))
+
+
+@router.get("/page/{key}")
+def termPage(key: str, settings: Settings = Depends(get_settings)):
+    """The study page of a term: front matter and its sections in the fixed order of the design."""
+    if not KEY_RE.match(key):
+        raise NotFound("Không có thuật ngữ này")
+    f = pathsOf(settings).terms / f"{key}.md"
+    if not f.is_file():
+        return {"key": key, "exists": False}
+    meta, sec = parseTerm(readText(f))
+    return {"key": key, "exists": True, "meta": meta,
+            "sections": [{"key": k, "title": t, "text": sec[k]} for k, t in SECTIONS if sec.get(k)]}
 
 
 @router.get("/graph")
@@ -338,6 +427,20 @@ def khongGop(body: SplitIn, settings: Settings = Depends(get_settings)):
     p = pathsOf(settings)
     saveSplit(p, body.a.strip(), body.b.strip())
     return mergeAll(p)
+
+
+@router.get("/stats")
+def stats(settings: Settings = Depends(get_settings)):
+    """The numbers of the Terminology title card: terms, mentions, books with terms, notebooks, links."""
+    con = openDb(pathsOf(settings).db_file)
+    try:
+        one = lambda sql: con.execute(sql).fetchone()[0]
+        return {"terms": one("SELECT COUNT(*) FROM terms"), "mentions": one("SELECT COUNT(*) FROM mentions"),
+                "books": one("SELECT COUNT(DISTINCT book) FROM mentions"),
+                "notes": one("SELECT COUNT(DISTINCT book) FROM mentions WHERE source = 'note'"),
+                "links": one("SELECT COUNT(*) FROM links"), "pages": len(pageKeys(pathsOf(settings)))}
+    finally:
+        con.close()
 
 
 @router.get("/log")

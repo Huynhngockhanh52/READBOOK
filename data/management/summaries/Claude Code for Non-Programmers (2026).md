@@ -1,11 +1,11 @@
 ---
-stem: B43637 Claude Code for Non-Programmers (2026)
+stem: Claude Code for Non-Programmers (2026)
 by: claude
 model: non-claude
 date: 2026-11-20 10:32
 ---
 
-# B43637 Claude Code for Non-Programmers (2026)
+# Claude Code for Non-Programmers (2026)
 
 ## Lĩnh vực
 - AI Agents/AI-Assisted Software Engineering/Vibe Coding & Agentic Engineering

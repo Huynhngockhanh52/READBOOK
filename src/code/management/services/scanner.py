@@ -93,11 +93,11 @@ def _add_file(con: sqlite3.Connection, path: Path, origin: str | None) -> None:
 
 def _pdf_info(path: Path) -> tuple[int | None, bool | None]:
     try:
-        doc = fitz.open(path)
-        if doc.needs_pass:
-            return doc.page_count, None
-        chars = sum(len(doc[i].get_text()) for i in range(min(TEXT_CHECK_PAGES, doc.page_count)))
-        return doc.page_count, chars >= MIN_TEXT_CHARS
+        with fitz.open(path) as doc:                  # closed at once: Windows locks an open file
+            if doc.needs_pass:
+                return doc.page_count, None
+            chars = sum(len(doc[i].get_text()) for i in range(min(TEXT_CHECK_PAGES, doc.page_count)))
+            return doc.page_count, chars >= MIN_TEXT_CHARS
     except Exception:
         return None, None
 

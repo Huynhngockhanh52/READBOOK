@@ -7,12 +7,6 @@
   :root:not([data-theme="light"]) { --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263; --s9: #66748a; }
 }
 
-.tm-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; margin: 4px 0 8px; }
-.tm-head h1 { margin: 0; font-size: 22px; letter-spacing: -0.01em; }
-.tm-head p { margin: 0; font-size: 13px; }
-.tm-tabs { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); margin-bottom: 10px; }
-.tm-tabs button { border: 0; background: none; padding: 5px 14px; border-radius: 7px; color: var(--muted); font: 600 13.5px var(--font); cursor: pointer; }
-.tm-tabs button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
 .tm-empty { padding: 16px 4px; }
 .tm-warn { padding: 6px 10px; border-radius: 8px; background: var(--warn-soft); color: var(--warn); font-size: 13px; margin: 6px 0; }
 .tm-chua { color: var(--reading); font-weight: 600; }
@@ -41,6 +35,21 @@
 .tm-stale { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 8px; background: var(--reading-soft);
   color: var(--ink); font-size: 13px; margin-bottom: 8px; }
 .tm-add { display: grid; grid-template-columns: minmax(160px, 1.2fr) 80px minmax(160px, 2fr) minmax(120px, 1fr) auto; gap: 6px; margin-bottom: 10px; }
+/* "AI lọc thuật ngữ" (notes.js aiBox): queue the AI filter of the book, review its proposal, add the ticked terms */
+.tm-ai { border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px;
+  background: color-mix(in srgb, var(--accent) 5%, var(--surface)); }
+.tm-ai-head, .tm-ai-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tm-ai-head .muted { font-size: 12.5px; }
+.tm-ai-model { padding: 4px 8px; border: 1px solid var(--line-strong); border-radius: 7px; background: var(--surface); color: var(--ink); font: inherit; font-size: 12.5px; }
+.tm-ai-tools { margin: 8px 0 6px; font-size: 12.5px; }
+.tm-ai-list { display: grid; gap: 2px; max-height: 420px; overflow: auto; padding-right: 4px; }
+.tm-ai-row { display: grid; grid-template-columns: 22px minmax(220px, 1fr) minmax(160px, 1.2fr); gap: 8px; align-items: baseline; padding: 5px 6px;
+  border-radius: 7px; cursor: pointer; font-size: 13px; }
+.tm-ai-row:hover { background: var(--surface-2); }
+.tm-ai-row.have { opacity: .6; cursor: default; }
+.tm-ai-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+.tm-ai-why { font-size: 12.5px; }
+.tm-ai-have { font-size: 11px; padding: 0 6px; border-radius: 999px; background: var(--done-soft, var(--surface-2)); color: var(--done, var(--muted)); }
 .tm-add input, .tm-add select, .tm-edit input, .tm-edit select, .tm-edit textarea { padding: 5px 8px; border: 1px solid var(--line-strong);
   border-radius: 7px; background: var(--surface); color: var(--ink); font: 13px var(--font); min-width: 0; }
 .tm-group h3 { margin: 10px 0 4px; font-size: 13.5px; color: var(--muted); }

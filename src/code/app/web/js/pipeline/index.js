@@ -3,7 +3,10 @@
 // contents), check the chapter split (edited in Translate), set every option in one place, "Chạy cả cuốn" queues one
 // run of kind "pipeline" (pipeline/run.py: translate 1-4 → review or not → slide 1-5). The progress table reads the
 // Translate and Slide book details; it is read again every 5 s while this book has a run in the queue.
-import { addRun, qapi, renderQueue } from "../queue.js";
+import { bookHero } from "../parts/bookHero.js";
+import { hero, statChip } from "../shell/hero.js";
+import { go, showArea } from "../shell/app.js";
+import { addRun, qapi, watchQueue } from "../queue.js";
 import { setState, state } from "../store.js";
 import { sapi } from "../slide/api.js";
 import { MODELS, tapi } from "../translate/api.js";
@@ -34,7 +37,7 @@ function choose(el, next) {
 
 const toTranslate = (year, title) => {
   openTranslateBook(year, title, "process");
-  setState({ area: "translate" });
+  showArea("translate", "proc");
 };
 
 // ---------- picker ----------
@@ -85,14 +88,14 @@ async function renderPicker(el) {
   };
   search.addEventListener("input", () => { query = search.value; paint(); });
   mount(el,
-    h("div", { class: "tr-head" },
-      h("div", {}, h("p", { class: "eyebrow" }, "Pipeline"), h("h1", {}, "Chạy trọn một cuốn"),
-        h("p", { class: "muted pl-lead" }, "Chọn một cuốn trong thư viện, xem lại chia chương, đặt tuỳ chọn ở một chỗ rồi bấm một lần: dịch, duyệt (hoặc không), tạo slide và PDF."))),
+    hero({ icon: "play", title: "Chạy trọn một cuốn", lead: "Chọn một cuốn trong thư viện, xem lại chia chương, đặt tuỳ chọn ở một chỗ rồi bấm một lần: dịch, duyệt (hoặc không), tạo slide và PDF.",
+      stats: [statChip(state.books.length, "cuốn trong thư viện", "book")] }),
     h("div", { class: "pl-bar" }, search,
       h("p", { class: "muted pl-new" }, "Sách mới: bỏ file vào ", h("code", {}, "BOOKS/adds"), " rồi chạy “Xử lý sách mới” ở ",
-        h("button", { type: "button", class: "btn ghost small", onClick: () => setState({ area: "management", page: "admin" }) },
-          "Management → Quản trị"))),
+        h("button", { type: "button", class: "btn ghost small", onClick: () => go("aingest") },
+          "Management › Sách mới"))),
     list);
+  list.id = "r-pbook";
   paint();
   search.focus();
 }
@@ -234,23 +237,24 @@ async function renderBook(el) {
 
   const queue = h("section", { class: "tr-queue", "aria-label": "Hàng đợi" });
   mount(el,
-    h("button", { type: "button", class: "btn ghost small tr-back", onClick: () => choose(el, null) }, "‹ Chọn sách khác"),
-    h("header", { class: "pl-head" }, h("h1", {}, title),
-      h("p", { class: "muted" }, `${year} · ${tdet.kind.toUpperCase()} · ${tdet.chapters.length} chương`),
+    h("div", { class: "tr-book-head" }, bookHero({ stem: tdet.stem, title, lead: `${year}, ${tdet.kind.toUpperCase()}`,
+      stats: [statChip(tdet.chapters.length, "chương", "list"), statChip(tdet.chapters.filter((c) => c.steps?.md).length, "đã dịch", "lang"),
+        statChip(tdet.chapters.filter((c) => c.steps?.done).length, "đã duyệt", "check")],
+      back: ["Chọn sách khác", () => choose(el, null)] }),
       tdet.source_ok ? null : h("p", { class: "tr-warn" }, "Không thấy file sách gốc. Chương nào chưa tách (bước 1) sẽ báo lỗi; " +
         "phần đã tách vẫn dịch và làm slide được. Sửa source trong book.toml nếu file đã chuyển chỗ.")),
     h("ol", { class: "pl-steps" },
       h("li", {}, h("h2", {}, "Chia chương"), h("div", { class: "pl-line" }, chapters,
         h("button", { type: "button", class: "btn ghost small", title: "Mở thẻ Xử lý của cuốn này, bấm Chia chương để sửa",
           onClick: () => toTranslate(year, title) }, "Sửa ở Translate"))),
-      h("li", {}, h("h2", {}, "Chương chạy"), scope, picks),
+      h("li", { id: "r-pbook" }, h("h2", {}, "Chương chạy"), scope, picks),
       h("li", {}, h("h2", {}, "Tuỳ chọn"), options),
-      h("li", {}, h("h2", {}, "Chạy"), h("div", { class: "pl-line" }, runBtn, runNote))),
-    h("section", { class: "pl-progress", "aria-label": "Tiến độ" }, h("h2", {}, "Tiến độ"), summary, wait, table),
+      h("li", { id: "r-prun" }, h("h2", {}, "Chạy"), h("div", { class: "pl-line" }, runBtn, runNote))),
+    h("section", { class: "pl-progress", id: "r-pprog", "aria-label": "Tiến độ" }, h("h2", {}, "Tiến độ"), summary, wait, table),
     queue);
   paintProgress();
   paintRun();
-  renderQueue(queue, () => refresh());
+  watchQueue(queue, () => refresh());
   await refresh();
   if (stale()) return;                                 // a newer render owns the timer
   timer = setInterval(() => {

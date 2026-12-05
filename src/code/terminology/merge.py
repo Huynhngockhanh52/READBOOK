@@ -28,7 +28,8 @@ def readMerges(paths: TermPaths) -> dict:
         data = json.loads(paths.merges.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         data = {}
-    return {"gop": dict(data.get("gop") or {}), "khong_gop": list(data.get("khong_gop") or [])}
+    # chi_so_tay: the list holds only the notebooks' terms; the Index then only adds the pages where they appear
+    return {"gop": dict(data.get("gop") or {}), "khong_gop": list(data.get("khong_gop") or []), "chi_so_tay": bool(data.get("chi_so_tay"))}
 
 
 def writeMerges(paths: TermPaths, data: dict) -> None:
@@ -188,6 +189,8 @@ def mergeAll(paths: TermPaths) -> dict:
         for root, mem in uf.members.items():
             aimed = sorted(m for m in mem if m in targets)
             held = sorted(note_of[m] for m in mem if m in note_of)
+            if rules["chi_so_tay"] and not held:          # Index-only group: not a term of the list
+                continue
             if aimed and aimed[0] in note_of:
                 key = note_of[aimed[0]]
                 group_key[root], canon[root], names[key] = key, aimed[0], note_name[key]

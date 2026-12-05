@@ -70,6 +70,38 @@ def test_put_entry_then_get(client, settings):
     assert any("THÊM MỤC" in x for x in client.get("/api/terms/log").json())
 
 
+def test_ai_filter_proposal_then_only_the_picked_terms_go_to_the_notebook(client, settings):
+    """Đề xuất AI lọc (filter/<stem>.json) chỉ hiện để duyệt; "Thêm vào Sổ tay" ghi đúng các mục được chọn, một lần."""
+    assert client.get(f"/api/terms/filter/{STEM}").json()["terms"] == []                 # nothing proposed yet
+    nb = notes(client)
+    assert put(client, nb["hash"], "attention mechanism", {"page": "74"}).status_code == 200
+    prop = {"book": STEM, "title": STEM, "model": "claude", "at": "2026-11-28 10:00", "entries": 3, "terms": [
+        {"name": "Attention Mechanism", "page": 74, "category": "Kiến trúc LLM", "why": "cốt lõi"},
+        {"name": "memory consolidation", "page": 12, "category": "Bộ nhớ agent", "why": "x"},
+        {"name": "episodic memory", "page": None, "category": "", "why": "y"}]}
+    (settings.term_dir / "filter").mkdir(parents=True, exist_ok=True)
+    (settings.term_dir / "filter" / f"{STEM}.json").write_text(json.dumps(prop), encoding="utf-8")
+    got = client.get(f"/api/terms/filter/{STEM}").json()
+    assert [t["in_notes"] for t in got["terms"]] == [True, False, False]
+    res = client.post(f"/api/terms/filter/{STEM}/accept", json={"names": ["memory consolidation", "Attention Mechanism"]})
+    assert res.status_code == 200, res.text
+    assert res.json()["added"] == ["memory consolidation"]                               # already there: not twice
+    e = next(x for x in res.json()["entries"] if x["name"] == "memory consolidation")
+    assert (e["page"], e["category"], e["chapter"], e["status"]) == (12, "Bộ nhớ agent", "AI đề xuất", "NON")
+    assert [x["name"] for x in notes(client)["entries"]].count("episodic memory") == 0       # not picked: not written
+    assert client.post("/api/terms/filter/Nope (2020)/accept", json={"names": ["x"]}).status_code == 404
+
+
+def test_ai_filter_knows_a_term_written_the_other_way_round(client, settings):
+    """"Model Context Protocol (MCP)" trong đề xuất là "MCP (Model Context Protocol)" đã có trong sổ: đánh dấu đã có, không ghi lại."""
+    nb = notes(client)
+    assert put(client, nb["hash"], "MCP (Model Context Protocol)").status_code == 200
+    (settings.term_dir / "filter").mkdir(parents=True, exist_ok=True)
+    (settings.term_dir / "filter" / f"{STEM}.json").write_text(json.dumps({"terms": [{"name": "Model Context Protocol (MCP)", "page": 1}]}), encoding="utf-8")
+    assert client.get(f"/api/terms/filter/{STEM}").json()["terms"][0]["in_notes"] is True
+    assert client.post(f"/api/terms/filter/{STEM}/accept", json={"names": ["Model Context Protocol (MCP)"]}).json()["added"] == []
+
+
 def test_put_with_stale_hash_409_file_untouched(client, settings):
     nb = notes(client)
     f = settings.term_dir / "notes" / f"{STEM}.md"
@@ -213,3 +245,74 @@ def test_item_aliases_show_names(client, settings):
     mergeAll(p)
     key = client.get("/api/terms/list").json()[0]["key"]
     assert client.get(f"/api/terms/item/{key}").json()["aliases"] == ["LLMs"]
+
+
+def test_stats_counts_terms_mentions_books(client, settings):
+    put(client, notes(client)["hash"], "Kiến trúc agent", {"page": "5", "status": "HIEU"})
+    p = seedIndex(settings, STEM, ("agents", 12, None), ("memory", 20, "agents"), ("memory", 21, None))
+    mergeAll(p)
+    s = client.get("/api/terms/stats").json()
+    assert s["terms"] == 3 and s["mentions"] >= 4
+    assert s["books"] == 1 and s["notes"] == 1 and s["links"] >= 1
+
+
+def test_study_page_of_a_term(client, settings):
+    from terminology.termfile import renderTerm
+    p = seedIndex(settings, STEM, ("agents", 12, None), ("memory", 20, None))
+    mergeAll(p)
+    key = termKey("agents")
+    assert client.get(f"/api/terms/page/{key}").json()["exists"] is False
+    (p.terms / f"{key}.md").write_text(renderTerm({"key": key, "name": "agents", "category": "Kiến trúc agent", "scope": "AI Agents",
+                                                   "by": {"definition": "claude"}}, {"definition": "Là chương trình. (AI viết)", "quiz": "1. Hỏi?\n   > Đáp."}), encoding="utf-8")
+    page = client.get(f"/api/terms/page/{key}").json()
+    assert page["exists"] and page["meta"]["category"] == "Kiến trúc agent"
+    assert [s["title"] for s in page["sections"]] == ["Định nghĩa", "Tự kiểm tra"]
+    rows = {r["name"]: r for r in client.get("/api/terms/list").json()}
+    assert rows["agents"]["page"] is True and rows["memory"]["page"] is False
+    assert client.get(f"/api/terms/item/{key}").json()["page"] is True
+    assert client.get("/api/terms/stats").json()["pages"] == 1
+    assert client.get("/api/terms/page/..%2Fx").status_code in (404, 422)
+
+
+def test_study_pages_list_with_their_scope(client, settings):
+    from terminology.termfile import renderTerm
+    p = TermPaths(settings.term_dir).make()
+    for key, name, scope in (("a" * 10, "agents", "AI Agents"), ("b" * 10, "agent fleet", "Agentic Mesh")):
+        (p.terms / f"{key}.md").write_text(renderTerm({"key": key, "name": name, "category": "Cụm", "scope": scope, "by": {}},
+                                                      {"definition": "x"}), encoding="utf-8")
+    rows = client.get("/api/terms/pages").json()
+    assert sorted((r["name"], r["scope"]) for r in rows) == [("agent fleet", "Agentic Mesh"), ("agents", "AI Agents")]
+
+
+def test_my_note_and_learn_status_are_kept_apart_from_ai_text(client, settings):
+    from terminology.termfile import parseTerm, renderTerm
+    p = TermPaths(settings.term_dir).make()
+    key = "c" * 10
+    (p.terms / f"{key}.md").write_text(renderTerm({"key": key, "name": "agents", "by": {"definition": "claude"}},
+                                                  {"definition": "Là chương trình. (AI viết)"}), encoding="utf-8")
+    res = client.put(f"/api/terms/page/{key}/mine", json={"note": "Hiểu bằng lời của tôi.", "learn": "HIEU"})
+    assert res.status_code == 200, res.text
+    meta, sec = parseTerm((p.terms / f"{key}.md").read_text(encoding="utf-8"))
+    assert sec["mine"] == "Hiểu bằng lời của tôi." and sec["definition"] == "Là chương trình. (AI viết)"
+    assert meta["learn"] == "HIEU" and meta["by"]["mine"] == "ban"
+    assert client.put(f"/api/terms/page/{key}/mine", json={"learn": "XYZ"}).status_code == 422
+    assert client.put(f"/api/terms/page/{'d' * 10}/mine", json={"note": "x"}).status_code == 404
+
+
+def test_figure_png_is_cut_from_the_book(client, settings):
+    import pymupdf
+    p = TermPaths(settings.term_dir).make()
+    figs = [{"label": "Figure 1-1", "page_pdf": 1, "caption": "Agents"}]
+    (p.index / f"{STEM}.json").write_text(json.dumps({"version": 1, "entries": [], "figures": figs}), encoding="utf-8")
+    pdf = settings.sources_dir / f"{STEM}.pdf"
+    doc = pymupdf.open(pdf)
+    pix = pymupdf.Pixmap(pymupdf.csRGB, pymupdf.IRect(0, 0, 40, 20), False)
+    pix.set_rect(pix.irect, (40, 120, 200))
+    doc[1].insert_image(pymupdf.Rect(72, 360, 400, 480), pixmap=pix)     # a caption sits right under its picture
+    doc[1].insert_text((72, 500), "Figure 1-1. Agents")
+    doc.saveIncr()
+    doc.close()
+    res = client.get("/api/terms/figure", params={"book": STEM, "label": "Figure 1-1"})
+    assert res.status_code == 200 and res.headers["content-type"] == "image/png"
+    assert client.get("/api/terms/figure", params={"book": STEM, "label": "Figure 9-9"}).status_code == 404
+    assert client.get("/api/terms/figure", params={"book": "../x", "label": "Figure 1-1"}).status_code in (404, 422)

@@ -1,4 +1,5 @@
 // App state, derived indexes and filtering. Components read from here and call setState.
+import { setFieldStyles } from "./fieldStyle.js";
 import { fold, storage } from "./utils.js";
 
 export const STATUS_LABELS = { chua_doc: "Chưa đọc", dang_doc: "Đang đọc", da_doc: "Đã đọc" };
@@ -23,9 +24,8 @@ export const state = {
   level: "all",         // all | co_ban | trung_cap | nang_cao | none
   mark: "all",          // all | yeu_thich | quan_trong | chu_y | xem_them | chua_day_du | none (admin only)
   edited: "all",        // all | ban | duyet | claude | auto: the source label, see sourceOf() (admin only)
-  area: storage.get("area", "management"),      // management | translate | slide | pipeline | account (shell/areas.js)
-  page: storage.get("page", "library"),          // library | roadmap | admin  (inside Management)
   roadmapMode: storage.get("roadmapMode", "map"), // map | path | custom
+  onlyMarked: false,    // Lộ trình đọc: light up the marked books only (admin)
   openBookId: null,
   user: null,           // { username, role, kind: admin | class | viewer, learn, lecture, pptx } once logged in
   links: [],            // learning-path arrows {id, field_id, from_id, to_id, note}
@@ -39,7 +39,7 @@ export const state = {
 export const isAdmin = () => state.user?.role === "admin";
 export const isClass = () => state.user?.kind === "class";   // class account: Đọc / Xem only (Account)
 
-const REMEMBERED = ["selectedField", "group", "sort", "view", "area", "page", "roadmapMode"];
+const REMEMBERED = ["selectedField", "group", "sort", "view", "roadmapMode"];
 const listeners = new Set();
 export function subscribe(fn) { listeners.add(fn); }
 export function setState(patch) {
@@ -111,6 +111,7 @@ function decorate(book) {
 }
 
 export function setLibrary(data) {
+  setFieldStyles(data.field_style);
   buildTree(data.fields);
   if (state.selectedField != null && !tree.byId.has(state.selectedField)) state.selectedField = null;
   if (state.group != null && !tree.roots.some((f) => f.grp === state.group)) state.group = null;

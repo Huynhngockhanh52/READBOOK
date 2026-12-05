@@ -76,7 +76,7 @@ export function renderProcess(el, detail, reload) {
       box.addEventListener("change", () => { form[name] = box.checked; });
       return h("label", { class: "tr-check", title }, box, label);
     };
-    return h("div", { class: "tr-run" },
+    return h("div", { class: "tr-run", id: "tp-run" },
       h("div", { class: "tr-run-row" }, h("strong", {}, "Chạy"), stepBoxes, h("label", { class: "tr-opt" }, "Model", model), count),
       h("details", { class: "tr-more", open: st.more, onToggle: (e) => { st.more = e.currentTarget.open; } }, h("summary", {}, "Tuỳ chọn thêm"),
         h("div", { class: "tr-run-row" },
@@ -123,7 +123,7 @@ export function renderProcess(el, detail, reload) {
         h("button", { type: "button", class: "btn ghost small", onClick: () => { picked.clear(); detail.chapters.forEach((c) => picked.add(c.key)); paint(); } }, "Chọn hết"),
         h("button", { type: "button", class: "btn ghost small", onClick: () => { picked.clear(); paint(); } }, "Bỏ chọn"),
         h("button", { type: "button", class: "btn ghost small", onClick: () => act(() => tapi.open(detail.year, detail.title, "folder")) }, "Mở thư mục"),
-        h("button", { type: "button", class: "btn ghost small", onClick: toggleEditor }, st.editing ? "Đóng chia chương" : "Chia chương")),
+        h("button", { type: "button", class: "btn ghost small", id: "tp-split", onClick: toggleEditor }, st.editing ? "Đóng chia chương" : "Chia chương")),
       st.editing ? st.editorBox : null,
       detail.chapters.length ? h("div", { class: "tr-table-wrap" }, h("table", { class: "tr-table" },
         h("thead", {}, h("tr", {}, h("th", {}), h("th", {}, "Khoá"), h("th", {}, "Tên chương"), h("th", {}, detail.kind === "pdf" ? "Trang" : "Spine"),

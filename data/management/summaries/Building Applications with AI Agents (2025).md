@@ -1,8 +1,7 @@
 ---
 stem: Building Applications with AI Agents (2025)
-by: claude
-model: non-claude
-date: 2026-11-14 00:13
+by: ban
+date: 2026-11-27 19:38
 ---
 
 # Building Applications with AI Agents (2025)
@@ -14,10 +13,10 @@ date: 2026-11-14 00:13
 - AI Agents/Agent Platforms & Infrastructure/Agent Memory & Skills
 
 ## Cấp độ
-Trung cấp
+Chuyên sâu
 
 ## Tag
-LangChain, LangGraph, AutoGen, CrewAI, OpenAI Agents SDK, GraphRAG, Fine-tuning, OpenTelemetry
+AutoGen, CrewAI, Fine-tuning, GraphRAG, LangChain, LangGraph, OpenAI Agents SDK, OpenTelemetry
 
 ## Sách nói về
 Cẩm nang thực hành của O'Reilly về cách thiết kế, xây dựng và vận hành ứng dụng dùng AI agent chạy trên LLM. Sách mở đầu bằng định nghĩa agent, phân biệt workflow với agent, cách chọn mô hình và giới thiệu các framework LangGraph, AutoGen, CrewAI, OpenAI Agents SDK. Tiếp theo là các thành phần cốt lõi (mô hình, tool, memory, orchestration), các mẫu kiến trúc và cách thiết kế trải nghiệm người dùng cho hệ agent.

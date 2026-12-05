@@ -1,7 +1,9 @@
 // One book of Slide: header, then the tabs "Xem" (PDF of a chapter + its slide list) and "Xử lý" (queue, run form,
 // chapters × steps). A class account (Account) only has "Xem": no tabs, no queue.
-import { isClass, state } from "../store.js";
-import { renderQueue } from "../queue.js";
+import { isClass } from "../store.js";
+import { bookHero } from "../parts/bookHero.js";
+import { statChip } from "../shell/hero.js";
+import { watchQueue } from "../queue.js";
 import { h, mount, toast } from "../utils.js";
 import { sapi } from "./api.js";
 import { renderProcess } from "./process.js";
@@ -34,22 +36,14 @@ export async function renderBook(el, view, go) {
   }
   el.dataset.book = id;
   el.dataset.tab = tabName;
-  const lib = state.books.find((b) => b.stem === detail.stem);
-  const approved = detail.chapters.filter((c) => c.steps.done).length;
-  const sub = isClass() ? `${detail.year}, ${detail.chapters.length} chương được xem`
-    : `${detail.year}, ${detail.chapters.length} chương, ${approved} chương đã duyệt, template ${detail.template}`;
-  const tab = (name, label) => h("button", { type: "button", class: "tr-tab", "aria-pressed": String(tabName === name),
-    onClick: () => go({ ...view, tab: name }) }, label);
+  const n = detail.chapters.length, count = (k) => detail.chapters.filter((c) => c.steps[k]).length;
   const body = h("div", { class: "sl-body tr-body enter" });
-  mount(el,
-    h("button", { type: "button", class: "btn ghost small tr-back", onClick: () => go(null) }, "‹ Slide bài giảng"),
-    h("header", { class: "tr-book-head" },
-      lib?.cover ? h("img", { class: "tr-cover big", src: `/covers/${lib.cover}`, alt: "" }) : null,
-      h("div", {},
-        h("h1", {}, detail.title),
-        h("p", { class: "muted" }, sub),
-        isClass() ? null : h("div", { class: "tr-tabs", role: "group", "aria-label": "Chế độ" }, tab("view", "Xem"), tab("process", "Xử lý")))),
-    body);
+  mount(el, h("div", { class: "tr-book-head" }, bookHero({ stem: detail.stem, title: detail.title,
+    lead: isClass() ? `${detail.year}` : `${detail.year}, template ${detail.template}`,
+    stats: isClass() ? [statChip(n, "chương được xem", "list"), statChip(count("pdf"), "chương có slide", "slide")]
+      : [statChip(n, "chương", "list"), statChip(count("done"), "đã duyệt", "check"), statChip(count("pptx"), "có PPTX", "slide"), statChip(count("pdf"), "xem được", "page")],
+    back: ["Slide bài giảng", () => go(null)],
+    tabs: isClass() ? null : [["view", "Xem"], ["process", "Xử lý"]], tab: tabName, onTab: (t) => go({ ...view, tab: t }) })), body);
   if (tabName === "process") {
     const queue = h("section", { class: "tr-queue", "aria-label": "Hàng đợi" });
     const proc = h("div");
@@ -62,7 +56,7 @@ export async function renderBook(el, view, go) {
         toast(err.message, { error: true });
       }
     };
-    renderQueue(queue, reload);
+    watchQueue(queue, reload);
     renderProcess(proc, detail, reload, onKey);
   } else {
     renderViewer(body, detail, pick, onKey, toProcess);

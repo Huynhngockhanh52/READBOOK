@@ -1,7 +1,6 @@
 /* Account page (js/account/*). Builds on the table, head and button styles of translate.css and the tokens of app.css,
    so light and dark themes follow. */
 
-.acc-lead { margin: 6px 0 0; max-width: 64ch; font-size: 14px; }
 
 /* ---------- table of accounts ---------- */
 .acc-table td { height: 44px; }
@@ -66,7 +65,6 @@
 }
 
 /* ---------- tabs ---------- */
-.acc-tabs { margin: 0 0 16px; }
 .acc-table-head { justify-content: space-between; }
 
 /* ---------- tab "Cấp chương" (js/account/grants.js) ---------- */

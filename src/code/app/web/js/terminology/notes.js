@@ -2,9 +2,14 @@
 // chapters (from the book's table of contents), the entries of a chapter: add quickly, edit, rename, change the status
 // (Chưa xem → Chưa hiểu → Đã hiểu), delete, open the book at the page. Every save sends the file's hash; a file edited
 // elsewhere since it was loaded answers 409 and nothing is written (banner "Tải lại").
+import { addRun, watchQueue } from "../queue.js";
 import { fold, h, mount, storage, toast } from "../utils.js";
 import { openPage, termApi } from "./api.js";
 import { STATUS, groupByChapter, statusNext } from "./status.js";
+
+let proposal = null;                                  // the AI filter's proposal for this book (filter/<stem>.json)
+let picks = new Set();                                // proposed names ticked to go into the notebook
+let aiModel = storage.get("termAiModel", "claude");
 
 let field = storage.get("termField", "");
 let stem = storage.get("termBook", "");
@@ -19,7 +24,14 @@ export async function renderNotes(el) {
   const books = h("aside", { class: "tm-col tm-books" });
   const chaps = h("aside", { class: "tm-col tm-chaps" });
   const main = h("section", { class: "tm-col tm-main" });
-  mount(el, h("div", { class: "tm-notes" }, books, chaps, main));
+  const watch = h("span");                             // a finished AI filter run brings its proposal in
+  mount(el, h("div", { class: "tm-notes" }, books, chaps, main), watch);
+  watchQueue(watch, async (snap) => {
+    if (snap?.kind !== "term" || !nb) return;
+    await loadProposal();
+    paintMain(chaps, main);
+    if (proposal?.terms?.length && String(snap.steps) === "f") toast(`AI đã lọc xong: ${proposal.terms.length} thuật ngữ đề xuất, xem ở khung “AI lọc thuật ngữ”.`);
+  });
   paintBooks(books, chaps, main);
   if (stem) await loadBook(chaps, main);
   else mount(main, h("p", { class: "muted tm-empty" }, "Chọn một cuốn ở cột trái để mở sổ tay của cuốn đó."));
@@ -70,6 +82,8 @@ async function loadBook(chaps, main) {
   if (mine !== loadSeq) return;                       // another book was clicked meanwhile
   nb = got;
   stale = "";
+  await loadProposal();
+  if (mine !== loadSeq) return;
   paintChapters(chaps, main);
   paintMain(chaps, main);
 }
@@ -109,11 +123,77 @@ function paintMain(chaps, main) {
       h("button", { type: "button", class: "btn small", onClick: () => loadBook(chaps, main) }, "Tải lại")) : null,
     nb.warn?.length ? h("div", { class: "tm-warn" }, `Đã ghi file sổ tay, nhưng bảng tra chưa cập nhật: ${nb.warn.join("; ")}`) : null,
     nb.dups.length ? h("div", { class: "tm-warn" }, `${nb.dups.length} mục trùng key: chỉ mục đầu được dùng (xem Nhật ký).`) : null,
+    aiBox(chaps, main),
     add,
     groups.map((g) => h("div", { class: "tm-group" },
       chapter ? null : h("h3", {}, g.chapter || "(không có chương)"),
       g.entries.length ? g.entries.map((e) => editing === e.name ? editRow(chaps, main, e) : entryRow(chaps, main, e))
         : h("p", { class: "muted tm-none" }, "Chưa có mục nào."))));
+}
+
+async function loadProposal() {
+  try { proposal = await termApi.filter(stem); } catch { proposal = null; }
+  picks = new Set((proposal?.terms || []).filter((t) => !t.in_notes).map((t) => t.name));
+}
+
+/** "AI lọc thuật ngữ": queue the AI filter of this book (step f), then review its proposal and add the ticked terms. */
+function aiBox(chaps, main) {
+  const terms = proposal?.terms || [];
+  const fresh = terms.filter((t) => !t.in_notes);
+  const model = h("select", { "aria-label": "Model lọc", class: "tm-ai-model" },
+    [["claude", "Claude"], ["codex", "Codex"]].map(([v, l]) => h("option", { value: v, selected: v === aiModel }, l)));
+  model.addEventListener("change", () => { aiModel = model.value; storage.set("termAiModel", aiModel); });
+  const run = h("button", { type: "button", class: "btn small primary" }, terms.length ? "Lọc lại bằng AI" : "AI lọc thuật ngữ");
+  run.addEventListener("click", async () => {
+    run.disabled = true;
+    try {
+      await addRun({ kind: "term", year: "terms", title: "Thuật ngữ", steps: "f", keys: [stem], model: aiModel,
+        options: { scope_name: `AI lọc · ${nb.book_id || stem}` } });
+      toast("Đã xếp hàng: AI đọc toàn bộ mục Index của cuốn này rồi đề xuất thuật ngữ (xem tiến độ ở Hàng đợi).");
+    } catch (err) {
+      toast(err.message, { error: true });
+    } finally {
+      run.disabled = false;
+    }
+  });
+  const head = h("div", { class: "tm-ai-head" }, h("b", {}, "AI lọc thuật ngữ"),
+    h("span", { class: "muted" }, terms.length
+      ? `${terms.length} đề xuất · ${proposal.model} · ${proposal.at} · từ ${proposal.entries} mục Index`
+      : "Gửi toàn bộ mục Index của cuốn này cho AI chọn thuật ngữ đáng học; bạn duyệt rồi mới thêm vào sổ tay."),
+    h("span", { class: "rb-grow" }), model, run);
+  if (!terms.length) return h("section", { class: "tm-ai" }, head);
+
+  const label = () => `Thêm ${picks.size} mục vào Sổ tay`;
+  const add = h("button", { type: "button", class: "btn small primary", disabled: !picks.size }, label());
+  add.addEventListener("click", async () => {
+    add.disabled = true;
+    try {
+      const res = await termApi.acceptFilter(stem, [...picks]);
+      nb = res;
+      await loadProposal();
+      paintChapters(chaps, main);
+      paintMain(chaps, main);
+      toast(res.added.length ? `Đã thêm ${res.added.length} mục vào chương “AI đề xuất” của sổ tay.` : "Các mục đã chọn đều có trong sổ tay rồi.");
+    } catch (err) {
+      toast(err.message, { error: true });
+      add.disabled = false;
+    }
+  });
+  const tick = (t) => {
+    const box = h("input", { type: "checkbox", checked: t.in_notes || picks.has(t.name), disabled: t.in_notes, "aria-label": `Chọn ${t.name}` });
+    box.addEventListener("change", () => { if (box.checked) picks.add(t.name); else picks.delete(t.name); add.textContent = label(); add.disabled = !picks.size; });
+    return box;
+  };
+  const all = (on) => { picks = new Set(on ? fresh.map((t) => t.name) : []); paintMain(chaps, main); };
+  return h("section", { class: "tm-ai" }, head,
+    h("div", { class: "tm-ai-tools" },
+      h("button", { type: "button", class: "btn small ghost", onClick: () => all(true) }, `Chọn hết (${fresh.length})`),
+      h("button", { type: "button", class: "btn small ghost", onClick: () => all(false) }, "Bỏ chọn"),
+      h("span", { class: "muted" }, `${fresh.length} mục mới · ${terms.length - fresh.length} đã có`), h("span", { class: "rb-grow" }), add),
+    h("div", { class: "tm-ai-list" }, terms.map((t) => h("label", { class: `tm-ai-row${t.in_notes ? " have" : ""}` }, tick(t),
+      h("span", { class: "tm-ai-name" }, h("strong", {}, t.name), t.page ? h("span", { class: "muted" }, `tr. ${t.page}`) : null,
+        t.category ? h("span", { class: "tm-cat" }, t.category) : null, t.in_notes ? h("span", { class: "tm-ai-have" }, "đã có") : null),
+      h("span", { class: "muted tm-ai-why" }, t.why || "")))));
 }
 
 function quickAdd(chaps, main, target) {

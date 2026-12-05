@@ -31,7 +31,7 @@ def test_migration_keeps_users_and_sessions(tmp_path):
     con.execute("INSERT INTO sessions (token, user_id, expires_at) VALUES ('t', 1, '2999-01-01 00:00:00')")
     con.commit()
     migrate(con)
-    assert con.execute("PRAGMA user_version").fetchone()[0] == 10
+    assert con.execute("PRAGMA user_version").fetchone()[0] == len(MIGRATIONS)
     assert con.execute("SELECT username FROM users").fetchall()[0][0] == "lop"
     assert con.execute("SELECT token FROM sessions").fetchall()[0][0] == "t"
     names = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}

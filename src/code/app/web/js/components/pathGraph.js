@@ -94,9 +94,9 @@ function edgePath(a, b) {
   return `M${x1},${y1} C${x1 + c},${y1} ${x2 - c},${y2} ${x2},${y2}`;
 }
 
-function card(book, onNode) {
+function card(book, onNode, lit) {
   const done = isAdmin() && book.status === "da_doc";
-  return h("button", { class: "pg-card", type: "button", "data-node": book.id, title: book.title,
+  return h("button", { class: `pg-card${lit ? (lit(book) ? " hot" : " dim") : ""}`, type: "button", "data-node": book.id, title: book.title,
     onClick: () => onNode?.(book.id) },
     h("span", { class: "pg-cover" }, book.cover
       ? h("img", { src: `/covers/${book.cover}`, alt: "", loading: "lazy" })
@@ -143,7 +143,7 @@ export function pathGraph(books, links, opts = {}) {
   for (const b of books) {
     const p = pos.get(b.id);
     const g = s("g", { class: `pg-node${opts.selected === b.id ? " sel" : ""}` },
-      s("foreignObject", { x: p.x, y: p.y, width: W, height: H }, card(b, opts.onNode)));
+      s("foreignObject", { x: p.x, y: p.y, width: W, height: H }, card(b, opts.onNode, opts.lit)));
     nodeEls.set(b.id, g);
     svg.append(g);
   }

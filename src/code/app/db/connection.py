@@ -20,6 +20,7 @@ MIGRATIONS: list[str] = [
     (SCHEMA_DIR / "migrate_008.sql").read_text(encoding="utf-8"),
     (SCHEMA_DIR / "migrate_009.sql").read_text(encoding="utf-8"),
     (SCHEMA_DIR / "migrate_010.sql").read_text(encoding="utf-8"),
+    (SCHEMA_DIR / "migrate_011.sql").read_text(encoding="utf-8"),
 ]
 
 

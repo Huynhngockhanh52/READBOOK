@@ -52,11 +52,11 @@ def epubMeta(path: Path) -> tuple[str | None, int | None]:
 
 
 def pdfMeta(path: Path) -> tuple[str | None, int | None]:
-    doc = fitz.open(path)
-    title = (doc.metadata or {}).get("title") or None
-    years = []
-    for i in range(min(10, doc.page_count)):
-        years += [int(y) for y in COPYRIGHT.findall(doc[i].get_text())]
+    with fitz.open(path) as doc:                      # closed at once: Windows locks an open file
+        title = (doc.metadata or {}).get("title") or None
+        years = []
+        for i in range(min(10, doc.page_count)):
+            years += [int(y) for y in COPYRIGHT.findall(doc[i].get_text())]
     good = [y for y in years if y <= date.today().year + 1]
     return title, max(good) if good else None
 

@@ -5,6 +5,11 @@ import { bookById, branchArranged, branchBooks, branchLinks, isAdmin, LEVEL_LABE
   tree } from "../store.js";
 import { h, icon, ICONS, keepFocus, mount, placeholderColour } from "../utils.js";
 import { pathGraph } from "./pathGraph.js";
+import { go } from "../shell/app.js";
+
+/** Cards to light up / dim from the library filter: the chosen mark, or "only marked books". */
+const markOf = (b) => b.marks || [];
+const lit = () => (state.mark !== "all" || state.onlyMarked ? (b) => (state.mark === "none" ? !markOf(b).length : state.mark !== "all" ? markOf(b).includes(state.mark) : markOf(b).length > 0) : null);
 
 const LEAF_COVERS = 7;
 const PATH_COLUMNS = [...Object.keys(LEVEL_LABELS), "none"];
@@ -14,7 +19,7 @@ export function initRoadmap(root) {
     const book = e.target.closest("[data-book]");
     if (book) { e.preventDefault(); setState({ openBookId: Number(book.dataset.book) }); return; }
     const field = e.target.closest("[data-goto]");
-    if (field) setState({ page: "library", selectedField: Number(field.dataset.goto) });
+    if (field) { setState({ selectedField: Number(field.dataset.goto), group: null }); go("lview"); }
     const mode = e.target.closest("[data-mode]");
     if (mode) setState({ roadmapMode: mode.dataset.mode });
   });
@@ -113,7 +118,7 @@ function customView() {
       h("header", { class: "pg-head" }, h("h3", {}, p.title), h("span", { class: "rm-n" }, books.length),
         p.links.length ? h("span", { class: "pg-by ban" }, `${p.links.length} mũi tên`) : null),
       p.note ? h("p", { class: "pg-empty" }, p.note) : null,
-      leveled.length ? pathGraph(leveled, p.links, { steps: p.steps, label: `Lộ trình ${p.title}`, onNode: (id) => setState({ openBookId: id }) })
+      leveled.length ? pathGraph(leveled, p.links, { steps: p.steps, label: `Lộ trình ${p.title}`, lit: lit(), onNode: (id) => setState({ openBookId: id }) })
         : h("p", { class: "pg-empty" }, "Lộ trình này chưa có cuốn nào có cấp độ."),
       unleveled.length ? h("details", { class: "pg-unlevel", open: !leveled.length },
         h("summary", {}, `Chưa phân cấp: ${unleveled.length} cuốn`),
@@ -133,7 +138,7 @@ function branchPanel({ field, name, books }) {
       links.length ? h("span", { class: `pg-by${by === "ban" ? " ban" : ""}` }, by === "ban" ? "đã chỉnh tay" : "LLM đề xuất") : null,
       h("button", { class: "btn ghost small pg-goto", "data-goto": field.id }, "Xem danh sách")),
     leveled.length ? pathGraph(arranged.books.filter((b) => b.level), links,
-      { steps: arranged.steps, label: `Lộ trình học ${name}`, onNode: (id) => setState({ openBookId: id }) }) : null,
+      { steps: arranged.steps, label: `Lộ trình học ${name}`, lit: lit(), onNode: (id) => setState({ openBookId: id }) }) : null,
     leveled.length && !links.length ? h("p", { class: "pg-empty" },
       leveled.length < 2 ? "Cần ít nhất 2 cuốn có cấp độ để nối lộ trình."
         : by ? "Các cuốn trong nhánh này đọc độc lập, không cần cuốn nào trước."

@@ -34,8 +34,8 @@ def kindOf(run: dict[str, Any]) -> str:
 def laneOf(run: dict[str, Any]) -> str:
     if run.get("kind") == "pipeline":                   # it translates: always the AI lane
         return "ai"
-    if run.get("kind") == "term":                       # steps 1-2 read files only; 3-4 (phase B) call the AI
-        return "ai" if set(str(run.get("steps") or "")) & {"3", "4"} else "quick"
+    if run.get("kind") == "term":                       # steps 1-2 read files only; 3-4 and f (AI filter) call the AI
+        return "ai" if set(str(run.get("steps") or "")) & {"3", "4", "f"} else "quick"
     return "ai" if set(str(run.get("steps") or "")) & set(AI_STEPS.get(run.get("kind"), "")) else "quick"
 
 

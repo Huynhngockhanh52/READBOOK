@@ -1,11 +1,14 @@
 // The book window (a native <dialog>): cover and actions on the left, what the book teaches on the right,
 // then book facts (year, pages, formats) and the table of contents. Viewers only read; the admin also acts.
+import { openToc } from "../admin/toc.js";
+import { pubBlock } from "./pubBlock.js";
 import { api } from "../api.js";
 import { fieldStyle } from "../fieldStyle.js";
 import { bookById, fieldTrail, isAdmin, LEVEL_LABELS, replaceBook, setState, state, STATUS_LABELS } from "../store.js";
 import { formatSize, h, icon, ICONS, mount, toast } from "../utils.js";
 import { MARK_KEYS, MARKS, markIcon } from "../marks.js";
 import { fieldPicker } from "./fieldPicker.js";
+import { go, showArea } from "../shell/app.js";
 import { sourceSelect } from "./bookManager.js";
 import { coverEl } from "./results.js";
 import { buildTree, tocCounts, tocTree } from "./tocTree.js";
@@ -14,6 +17,7 @@ import { openTranslateBook } from "../translate/index.js";
 
 let dialog, editing = false, showAllToc = false;
 const tocCache = new Map();        // book id -> table of contents (fetched when the window opens)
+const tocApproved = new Set();     // books whose table of contents is the approved one (Management › Mục lục)
 
 export function initDetail(dialogEl) {
   dialog = dialogEl;
@@ -28,7 +32,9 @@ async function loadToc(book) {
   if (tocCache.has(book.id)) return;
   tocCache.set(book.id, null);                       // loading
   try {
-    tocCache.set(book.id, (await api.getBook(book.id)).toc || []);
+    const full = await api.getBook(book.id);
+    tocCache.set(book.id, full.toc || []);
+    if (full.toc_approved) tocApproved.add(book.id); else tocApproved.delete(book.id);
   } catch {
     tocCache.set(book.id, []);
   }
@@ -81,6 +87,7 @@ function readView(book) {
             onClick: () => save(book, { marks: next }, on ? `Đã bỏ “${MARKS[k].label}”` : `Đã đánh dấu “${MARKS[k].label}”`),
           }, markIcon(k, 15), MARKS[k].label);
         }))) : null,
+      admin ? sideBlock("Phát hành", pubBlock(book, (changes, message) => save(book, changes, message))) : null,
       admin ? sideBlock("Nguồn thông tin", sourceSelect(book)) : null,
     ),
     h("div", { class: "dlg-main" },
@@ -90,7 +97,7 @@ function readView(book) {
       h("h2", { id: "book-title" }, book.title),
       fieldsBlock(book),
       book.tags.length ? h("div", { class: "tag-row" }, book.tags.map((t) =>
-        h("button", { class: "tag", onClick: () => { setState({ tag: t, page: "library" }); dialog.close(); } }, `#${t}`))) : null,
+        h("button", { class: "tag", onClick: () => { setState({ tag: t }); dialog.close(); go("lview"); } }, `#${t}`))) : null,
       section("Sách nói về", book.summary
         ? h("p", { class: "reading" }, book.summary)
         : h("p", { class: "hint" }, admin ? "Chưa có tóm tắt. Chạy python -m app summarize, hoặc bấm “Sửa thông tin” để tự viết."
@@ -117,7 +124,8 @@ function translatedBooks() {
 
 function goTranslate(year, title, tab) {
   openTranslateBook(year, title, tab);
-  setState({ area: "translate", openBookId: null });
+  setState({ openBookId: null });
+  showArea("translate", tab === "process" ? "proc" : "read");
 }
 
 function translateBlock(book) {
@@ -187,6 +195,8 @@ function tocBlock(book) {
   const deep = toc.some(([lvl]) => lvl >= 2);
   return h("section", { class: "dlg-section" },
     h("div", { class: "sec-head" }, h("h3", {}, `Mục lục${label ? ` (${label})` : ""}`),
+      h("span", { class: `toc-src${tocApproved.has(book.id) ? " ok" : ""}` }, tocApproved.has(book.id) ? "Đã duyệt" : "Bookmark gốc"),
+      isAdmin() ? h("button", { class: "btn ghost small", onClick: () => { openToc(book.id); dialog.close(); go("atoc"); } }, "Sửa mục lục") : null,
       deep ? h("button", {
         class: "btn ghost small", onClick: () => { showAllToc = !showAllToc; renderDetail(state); },
       }, showAllToc ? "Thu gọn tất cả" : "Mở tất cả") : null),
@@ -201,7 +211,7 @@ function fieldsBlock(book) {
       return h("div", { class: "field-path", style: `--accent:${fieldStyle(trail[0]).color}` },
         h("span", { class: "dot", "aria-hidden": "true" }),
         trail.map((f, i) => [i ? h("span", { class: "sep", "aria-hidden": "true" }, "›") : null,
-          h("button", { class: "crumb", onClick: () => { setState({ selectedField: f.id, page: "library" }); dialog.close(); } }, f.name)]));
+          h("button", { class: "crumb", onClick: () => { setState({ selectedField: f.id, group: null }); dialog.close(); go("lview"); } }, f.name)]));
     }),
     book.fields_auto ? h("p", { class: "auto-note" }, "Lĩnh vực đang là gợi ý tự động từ tên sách, chưa duyệt.") : null);
 }

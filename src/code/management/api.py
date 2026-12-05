@@ -17,7 +17,7 @@ from management.repositories import fields as fields_repo
 from management.repositories import links as links_repo
 from app.api.deps import get_con, get_settings, needAdmin, needUser
 from app.services import auth
-from management.services import paths, workspace
+from management.services import fieldedit, paths, tocedit, workspace
 from management.services import books as book_service
 from management.services.ingest import ADDS
 from management.services.startup import prepare
@@ -26,7 +26,7 @@ from management.schemas import (BookOut, BookUpdate, CustomPathIn, CustomPathOut
                                 SyncResult)
 
 router = APIRouter()
-PRIVATE = ("note", "status", "marks")   # the admin's own reading data and marks, hidden from viewers
+PRIVATE = ("note", "status", "marks", "pub_info")   # the admin's own data (reading, marks, draft notes), hidden from viewers
 
 
 def forUser(book: dict, user: sqlite3.Row) -> dict:
@@ -38,18 +38,25 @@ def forUser(book: dict, user: sqlite3.Row) -> dict:
 # ---------- library (any logged-in account) ----------
 
 @router.get("/api/library", response_model=LibraryOut)
-def library(user: sqlite3.Row = Depends(needUser), con: sqlite3.Connection = Depends(get_con)):
+def library(user: sqlite3.Row = Depends(needUser), con: sqlite3.Connection = Depends(get_con),
+            settings: Settings = Depends(get_settings)):
     books = [forUser(b, user) for b in books_repo.list_for_api(con)]
     return {"books": books, "fields": [dict(r) for r in fields_repo.list_all(con)],
             "links": links_repo.listLinks(con), "branch_of": paths.branchMap(con),
             "branch_by": links_repo.allBranches(con), "custom_paths": workspace.allOut(con),
             "branch_layout": links_repo.listLayout(con),
-            "branch_columns": {fid: paths.parseColumns(text) for fid, text in links_repo.allColumns(con).items()}}
+            "branch_columns": {fid: paths.parseColumns(text) for fid, text in links_repo.allColumns(con).items()},
+            "field_style": fieldedit.readStyles(settings)}
 
 
 @router.get("/api/books/{book_id}", response_model=BookOut)
-def get_book(book_id: int, user: sqlite3.Row = Depends(needUser), con: sqlite3.Connection = Depends(get_con)):
-    return forUser(book_service.get_book(con, book_id), user)
+def get_book(book_id: int, user: sqlite3.Row = Depends(needUser), con: sqlite3.Connection = Depends(get_con),
+             settings: Settings = Depends(get_settings)):
+    book = book_service.get_book(con, book_id)
+    approved = tocedit.approvedItems(settings, book["stem"])
+    if approved is not None:                     # the approved table of contents replaces the bookmarks (bỏ qua rows left out)
+        book = {**book, "toc": [[i.level, i.title, i.page] for i in approved if i.kind != "bo_qua"], "toc_approved": True}
+    return forUser(book, user)
 
 
 @router.get("/covers/{name}")
